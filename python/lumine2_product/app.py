@@ -68,8 +68,9 @@ def windows():
 
 
 class Desktop:
-    def __init__(self):
+    def __init__(self, *, record_overlay=False):
         self.sdk = sdk_library()
+        self.record_overlay = record_overlay
         self.instance = api.GetModuleHandle(None)
         font = gui.LOGFONT()
         font.lfFaceName, font.lfHeight, font.lfWeight = 'Microsoft YaHei UI',-16,400
@@ -359,7 +360,7 @@ class Desktop:
             self.overlay = WindowOutputOverlay(self.target[0],f'{TITLE} · 会话',position='bottom-left',
                                                on_submit=lambda prompt:self.notify_prompt(generation,prompt),
                                                on_settings=lambda:gui.PostMessage(self.picker,SETTINGS,generation,0),
-                                               transcript=True)
+                                               transcript=True,exclude_desktop_capture=not self.record_overlay)
         if snapshot.ready and not self.hotkey and snapshot.phase==READY:
             status += ' · F10 已占用，可在主窗口暂停'
         if self.overlay:

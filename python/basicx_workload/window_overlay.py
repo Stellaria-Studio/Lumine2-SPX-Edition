@@ -46,7 +46,7 @@ class OwnerDraw(C.Structure):
 
 class WindowOutputOverlay:
     def __init__(self, target, title='Lumine 2 · BasicX', *, position='bottom-left', on_submit=None, settings=None,
-                 on_settings=None, transcript=False):
+                 on_settings=None, transcript=False, exclude_desktop_capture=True):
         self.target, self.title = target, title
         if position not in ('side','bottom-left'):
             raise ValueError('Unknown model overlay position')
@@ -67,6 +67,7 @@ class WindowOutputOverlay:
         self.submissions = 0
         self.settings_submissions = 0
         self.capture_excluded = False
+        self.exclude_desktop_capture = exclude_desktop_capture
         self.log_click_through = False
         self.task_shortcut = False
         self.failure = None
@@ -502,13 +503,15 @@ class WindowOutputOverlay:
             window = gui.CreateWindowEx(style,name,self.title,con.WS_POPUP,0,0,1,1,0,0,instance,None)
             opacity = 235 if self.transcript is not None else 221
             gui.SetLayeredWindowAttributes(window,0,opacity,con.LWA_ALPHA)
-            self.capture_excluded = bool(user32.SetWindowDisplayAffinity(window,0x11))
+            if self.exclude_desktop_capture:
+                self.capture_excluded = bool(user32.SetWindowDisplayAffinity(window,0x11))
             if split:
                 key_brush = gui.CreateSolidBrush(color_key)
                 composer = gui.CreateWindowEx(con.WS_EX_TOOLWINDOW|con.WS_EX_LAYERED,name,self.title,
                     con.WS_POPUP,0,0,1,1,0,0,instance,None)
                 gui.SetLayeredWindowAttributes(composer,color_key,opacity,con.LWA_ALPHA|con.LWA_COLORKEY)
-                self.capture_excluded = bool(user32.SetWindowDisplayAffinity(composer,0x11)) and self.capture_excluded
+                if self.exclude_desktop_capture:
+                    self.capture_excluded = bool(user32.SetWindowDisplayAffinity(composer,0x11)) and self.capture_excluded
             input_window = composer or window
             if self.on_submit is not None:
                 edit = gui.CreateWindowEx(0,'EDIT','',con.WS_CHILD | con.WS_VISIBLE | con.ES_AUTOHSCROLL,

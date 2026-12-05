@@ -189,6 +189,19 @@ class RollingControl:
         with self.lock:
             self.cancelled = True
 
+    def during_thinking(self, epoch):
+        """Let the existing confirmation expire naturally while a thought is running."""
+        with self.lock:
+            if self.current is None:
+                return
+            receipt = self.current[2]
+            now = perf_counter()
+            if (receipt.epoch!=epoch or not receipt.settled.is_set() or not self.active or
+                    not self.active<=self.continuation or now>=max(receipt.carry_until,receipt.steering_until)):
+                self.cancelled = True
+            elif now<receipt.carry_until and receipt.carry_limit:
+                receipt.carry_until = receipt.carry_limit
+
     def submit(self, action, observation, expires, epoch, *, valid=None, scene_revision=None):
         previous = frozenset()
         adapted, plan = set(),[]

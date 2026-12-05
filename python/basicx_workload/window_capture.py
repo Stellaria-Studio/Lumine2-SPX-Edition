@@ -70,6 +70,23 @@ class WindowCapture:
             self.handle = None
             self.pixels = None
 
+    def sample_timestamp(self, timeout_ms=100):
+        """Observe one delivered window frame without mapping a pixel buffer."""
+        if type(timeout_ms) is not int or not 1 <= timeout_ms <= 2000:
+            raise ValueError('Capture timeout must be between 1 and 2,000 ms')
+        if not self.handle:
+            raise RuntimeError('The selected capture window is closed')
+        sample = self.lib.basicx_window_capture_sample
+        sample.argtypes = [C.c_void_p, C.c_uint32, C.POINTER(C.c_int64)]
+        timestamp = C.c_int64()
+        result = sample(self.handle, timeout_ms, C.byref(timestamp))
+        if result < 0:
+            raise RuntimeError(self.error())
+        if result == 1 and timestamp.value > self.last_timestamp:
+            self.last_timestamp = timestamp.value
+            return timestamp.value / 10_000_000
+        return None
+
     def __enter__(self):
         return self
 
