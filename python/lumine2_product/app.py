@@ -1,0 +1,501 @@
+"""Window selection and desktop UI built against the BasicX Live C ABI."""
+
+import ctypes as C
+from ctypes import wintypes as W
+import os
+from pathlib import Path
+from queue import Empty, SimpleQueue
+import traceback
+
+import psutil
+import win32api as api
+import win32con as con
+import win32gui as gui
+import win32process
+
+from basicx_workload.live_settings import LiveSettings
+from basicx_workload.window_overlay import OwnerDraw, WindowOutputOverlay
+from .desktop_api import (FAILED, READY, STOPPED, THINKING_COMPLETE, THINKING_STREAMING,
+                          Options, Snapshot, install_root, sdk_library, verify_window)
+from .model_store import find_model
+
+
+TITLE = 'Lumine 2 SPX Edition'
+PROMPT, SETTINGS = 0x8001, 0x8002
+TEXT, MUTED, MINT = (234,237,244),(157,166,184),(172,233,215)
+user32 = C.WinDLL('user32', use_last_error=True)
+user32.SetTimer.argtypes = (W.HWND,C.c_size_t,W.UINT,C.c_void_p)
+user32.SetTimer.restype = C.c_size_t
+user32.KillTimer.argtypes = (W.HWND,C.c_size_t)
+user32.RegisterHotKey.argtypes = (W.HWND,C.c_int,W.UINT,W.UINT)
+user32.UnregisterHotKey.argtypes = (W.HWND,C.c_int)
+user32.SetProcessDpiAwarenessContext.argtypes = (C.c_void_p,)
+dwmapi = C.WinDLL('dwmapi')
+dwmapi.DwmGetWindowAttribute.argtypes = (W.HWND,W.DWORD,C.c_void_p,W.DWORD)
+dwmapi.DwmSetWindowAttribute.argtypes = (W.HWND,W.DWORD,C.c_void_p,W.DWORD)
+uxtheme = C.WinDLL('uxtheme')
+uxtheme.SetWindowTheme.argtypes = (W.HWND,W.LPCWSTR,W.LPCWSTR)
+
+
+def windows():
+    targets = []
+
+    def collect(hwnd,_):
+        try:
+            if not gui.IsWindowVisible(hwnd) or gui.GetWindowLong(hwnd,con.GWL_EXSTYLE)&con.WS_EX_TOOLWINDOW:
+                return
+            name = gui.GetWindowText(hwnd).strip()
+            _,pid = win32process.GetWindowThreadProcessId(hwnd)
+            if not name or pid==os.getpid():
+                return
+            cloaked = W.DWORD()
+            if dwmapi.DwmGetWindowAttribute(hwnd,14,C.byref(cloaked),C.sizeof(cloaked))==0 and cloaked.value:
+                return
+            if not gui.IsIconic(hwnd):
+                left,top,right,bottom = gui.GetClientRect(hwnd)
+                if right-left<320 or bottom-top<320:
+                    return
+            try:
+                process = psutil.Process(pid).name()
+            except psutil.Error:
+                process = str(pid)
+            targets.append((hwnd,pid,name,process))
+        except gui.error:
+            pass  # The window was retired during enumeration.
+
+    gui.EnumWindows(collect,None)
+    return sorted(targets,key=lambda entry:(entry[2].casefold(),entry[3],entry[0]))
+
+
+class Desktop:
+    def __init__(self):
+        self.sdk = sdk_library()
+        self.instance = api.GetModuleHandle(None)
+        font = gui.LOGFONT()
+        font.lfFaceName, font.lfHeight, font.lfWeight = 'Microsoft YaHei UI',-16,400
+        self.font = gui.CreateFontIndirect(font)
+        font.lfHeight, font.lfWeight = -28,650
+        self.heading = gui.CreateFontIndirect(font)
+        font.lfHeight, font.lfWeight = -13,400
+        self.caption = gui.CreateFontIndirect(font)
+        self.brushes = {key:gui.CreateSolidBrush(api.RGB(*color)) for key,color in {
+            'window':(13,15,20),'surface':(20,23,30),'idle':(29,34,43),'hover':(39,47,59),
+            'selected':(30,56,54),'primary':MINT,'primary_down':(138,204,187),'disabled':(25,28,34),
+        }.items()}
+        self.border = gui.CreatePen(con.PS_SOLID,1,api.RGB(51,59,74))
+        self.focus_border = gui.CreatePen(con.PS_SOLID,1,api.RGB(126,201,182))
+        self.session = C.c_void_p()
+        self.target = None
+        self.picker = self.settings = self.overlay = None
+        self.options = LiveSettings(1.,.99,2400.,400.)
+        self.prompts = SimpleQueue()
+        self.enabled = True
+        self.hotkey = False
+        self.generation = 0
+        self.last_snapshot = None
+        self.action_sequence = self.thinking_sequence = 0
+        self.terminal = False
+        self.settings_registered = False
+
+    def add_window(self, name, title, procedure, size, *, secondary=False, register=True):
+        if register:
+            wc = gui.WNDCLASS()
+            wc.hInstance, wc.lpszClassName = self.instance,name
+            wc.lpfnWndProc = procedure
+            wc.hCursor = gui.LoadCursor(0,con.IDC_ARROW)
+            wc.hbrBackground = self.brushes['window']
+            gui.RegisterClass(wc)
+        style = con.WS_CAPTION | con.WS_SYSMENU
+        if not secondary:
+            style |= con.WS_MINIMIZEBOX
+        width,height = size
+        anchor = self.target[0] if self.target else self.picker
+        monitor = api.MonitorFromWindow(anchor,2) if secondary and anchor else api.MonitorFromPoint((0,0),1)
+        left,top,right,bottom = api.GetMonitorInfo(monitor)['Work']
+        extended = (con.WS_EX_TOOLWINDOW|con.WS_EX_TOPMOST) if secondary else con.WS_EX_APPWINDOW
+        hwnd = gui.CreateWindowEx(extended,
+                                   name,title,style,left+(right-left-width)//2,top+(bottom-top-height)//2,
+                                   width,height,0,0,self.instance,None)
+        for attribute,value in ((20,1),(33,2),(34,api.RGB(49,56,69)),(35,api.RGB(13,15,20)),(36,api.RGB(*TEXT))):
+            option = W.DWORD(value)
+            dwmapi.DwmSetWindowAttribute(hwnd,attribute,C.byref(option),C.sizeof(option))
+        return hwnd
+
+    def control(self, parent, kind, label, position, *, ident=0, style=0, edge=0, font=None):
+        if kind=='BUTTON':
+            style = (style&~0xF)|con.BS_OWNERDRAW
+        hwnd = gui.CreateWindowEx(edge,kind,label,con.WS_CHILD|con.WS_VISIBLE|style,
+                                   *position,parent,ident,self.instance,None)
+        gui.SendMessage(hwnd,con.WM_SETFONT,font or self.font,True)
+        if kind in ('LISTBOX','EDIT'):
+            uxtheme.SetWindowTheme(hwnd,'DarkMode_Explorer',None)
+        return hwnd
+
+    def run(self):
+        self.picker = self.add_window('Lumine2SPX.Picker',TITLE,self.picker_event,(720,532))
+        self.control(self.picker,'STATIC','选择要捕获的窗口',(30,25,640,42),font=self.heading)
+        self.control(self.picker,'STATIC','选择一个游戏窗口，随后在左下角向模型发送任务。',(31,78,640,24))
+        self.listbox = self.control(self.picker,'LISTBOX','',(30,124,644,235),ident=10,
+                                    style=con.LBS_NOTIFY|con.LBS_NOINTEGRALHEIGHT|con.WS_VSCROLL|con.WS_TABSTOP|
+                                          con.LBS_OWNERDRAWFIXED|con.LBS_HASSTRINGS)
+        gui.SendMessage(self.listbox,con.LB_SETITEMHEIGHT,0,51)
+        self.control(self.picker,'BUTTON','刷新',(30,381,76,38),ident=11,style=con.WS_TABSTOP)
+        self.control(self.picker,'BUTTON','模型设置',(115,381,96,38),ident=15,style=con.WS_TABSTOP)
+        self.toggle_button = self.control(self.picker,'BUTTON','暂停 / 恢复',(220,381,100,38),ident=14,style=con.WS_TABSTOP)
+        self.stop_button = self.control(self.picker,'BUTTON','结束捕获',(329,381,98,38),ident=13,style=con.WS_TABSTOP)
+        self.attach_button = self.control(self.picker,'BUTTON','捕获所选窗口',(510,381,164,38),ident=12,
+                                         style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
+        self.status = self.control(self.picker,'STATIC','',(31,432,640,22),font=self.caption)
+        self.control(self.picker,'STATIC','Powered by BasicX',(31,473,255,19),font=self.caption)
+        self.control(self.picker,'STATIC','Stellaria Studio',(474,473,200,19),style=con.SS_RIGHT,font=self.caption)
+        if not user32.SetTimer(self.picker,1,80,None):
+            raise RuntimeError('无法启动捕获状态计时器')
+        self.refresh()
+        try:
+            find_model(install_root())
+        except (OSError,ValueError,TypeError):
+            self.report('首次提交任务时自动下载模型')
+        else:
+            self.report('F10 暂停或恢复任务')
+        gui.ShowWindow(self.picker,con.SW_SHOWNORMAL)
+        gui.SetFocus(self.listbox)
+        try:
+            message = W.MSG()
+            while (result := gui.GetMessage(None,0,0))[0] > 0:
+                msg = result[1]
+                self.dispatch(msg,message)
+        finally:
+            for object_id in (self.font,self.heading,self.caption,self.border,self.focus_border,*self.brushes.values()):
+                gui.DeleteObject(object_id)
+
+    def dispatch(self,msg,native_message):
+        hwnd,message,wparam,lparam,when,point = msg[:6]
+        native_message.hWnd,native_message.message = hwnd,message
+        native_message.wParam,native_message.lParam = wparam,lparam
+        native_message.time,native_message.pt = when,W.POINT(*point)
+        if self.settings and user32.IsDialogMessageW(W.HWND(self.settings),C.byref(native_message)):
+            return
+        if message==con.WM_KEYDOWN and wparam==con.VK_RETURN and hwnd==self.listbox:
+            self.attach()
+            return
+        if not self.settings and user32.IsDialogMessageW(W.HWND(self.picker),C.byref(native_message)):
+            return
+        gui.TranslateMessage(msg)
+        gui.DispatchMessage(msg)
+
+    def report(self,text):
+        gui.SetWindowText(self.status,text)
+
+    def refresh(self):
+        old_index = gui.SendMessage(self.listbox,con.LB_GETCURSEL,0,0)
+        previous = self.entries[old_index][:2] if 0<=old_index<len(getattr(self,'entries',())) else None
+        self.entries = windows()
+        gui.SendMessage(self.listbox,con.LB_RESETCONTENT,0,0)
+        for _,_,name,process in self.entries:
+            gui.SendMessage(self.listbox,con.LB_ADDSTRING,0,f'{name}    [{process}]')
+        if self.entries:
+            selected = next((i for i,row in enumerate(self.entries) if row[:2]==previous),0)
+            gui.SendMessage(self.listbox,con.LB_SETCURSEL,selected,0)
+        gui.EnableWindow(self.attach_button,bool(self.entries))
+        gui.EnableWindow(self.stop_button,bool(self.session))
+        gui.EnableWindow(self.toggle_button,bool(self.session) and not self.terminal)
+
+    def draw_control(self, wp, lp):
+        item = OwnerDraw.from_address(lp)
+        box = item.rect.left,item.rect.top,item.rect.right,item.rect.bottom
+        dc = item.dc
+        saved = gui.SaveDC(dc)
+        try:
+            gui.SetBkMode(dc,con.TRANSPARENT)
+            gui.FillRect(dc,box,self.brushes['window'])
+            disabled = bool(item.state&4)
+            selected = bool(item.state&1)
+            focused = bool(item.state&16)
+            primary = wp in (12,con.IDOK)
+            if wp==10:
+                if not 0<=item.item<len(getattr(self,'entries',())):
+                    return 1
+                _,_,name,process = self.entries[item.item]
+                x,y,right,bottom = box
+                gui.SelectObject(dc,self.brushes['selected' if selected else 'surface'])
+                gui.SelectObject(dc,self.focus_border if selected else self.border)
+                gui.RoundRect(dc,x,y+2,right-3,bottom-3,15,15)
+                for value,font,top,color in ((name,self.font,8,TEXT),(process,self.caption,28,MUTED)):
+                    gui.SelectObject(dc,font)
+                    gui.SetTextColor(dc,api.RGB(*color))
+                    gui.DrawText(dc,value,-1,(x+14,y+top,right-13,bottom),
+                                 con.DT_SINGLELINE|con.DT_END_ELLIPSIS|con.DT_NOPREFIX)
+            else:
+                brush = ('disabled' if disabled else ('primary_down' if selected else 'primary') if primary
+                         else ('hover' if selected else 'idle'))
+                gui.SelectObject(dc,self.brushes[brush])
+                gui.SelectObject(dc,self.focus_border if focused else self.border)
+                gui.RoundRect(dc,*box,16,16)
+                gui.SelectObject(dc,self.font)
+                color = MUTED if disabled else (15,35,30) if primary else TEXT
+                gui.SetTextColor(dc,api.RGB(*color))
+                gui.DrawText(dc,gui.GetWindowText(item.window),-1,box,
+                             con.DT_SINGLELINE|con.DT_CENTER|con.DT_VCENTER|con.DT_NOPREFIX)
+            return 1
+        finally:
+            gui.RestoreDC(dc,saved)
+
+    def control_color(self, message, dc):
+        if message==con.WM_CTLCOLOREDIT:
+            gui.SetTextColor(dc,api.RGB(*TEXT))
+            gui.SetBkColor(dc,api.RGB(29,34,43))
+            return self.brushes['idle']
+        gui.SetTextColor(dc,api.RGB(*MUTED if message==con.WM_CTLCOLORSTATIC else TEXT))
+        gui.SetBkColor(dc,api.RGB(13,15,20))
+        return self.brushes['window']
+
+    def apply_options(self, options):
+        packet = Options(C.sizeof(Options),options.temperature,options.top_p,options.deadline_ms,options.thinking_ms)
+        return self.sdk.bx_live_set_options(self.session,C.byref(packet))==0
+
+    def attach(self):
+        index = gui.SendMessage(self.listbox,con.LB_GETCURSEL,0,0)
+        if not 0<=index<len(self.entries):
+            return
+        hwnd,pid,name,_ = self.entries[index]
+        try:
+            verify_window(hwnd,pid)
+        except RuntimeError as problem:
+            self.report(str(problem))
+            return
+        self.detach()
+        if gui.IsIconic(hwnd):
+            gui.ShowWindow(hwnd,con.SW_RESTORE)
+        if self.sdk.bx_live_open(hwnd,C.byref(self.session))!=0:
+            self.report('无法连接所选窗口，请重新选择')
+            return
+        self.target = hwnd,pid
+        if not self.apply_options(self.options):
+            self.detach()
+            self.report('无法初始化模型参数')
+            return
+        self.hotkey = bool(user32.RegisterHotKey(self.picker,1,0x4000,con.VK_F10))
+        self.report(f'正在捕获 {name}')
+        gui.EnableWindow(self.stop_button,True)
+        gui.EnableWindow(self.toggle_button,True)
+        gui.ShowWindow(self.picker,con.SW_MINIMIZE)
+        try:
+            gui.SetForegroundWindow(hwnd)
+        except gui.error:
+            pass
+
+    def detach(self):
+        self.generation += 1
+        if self.hotkey:
+            user32.UnregisterHotKey(self.picker,1)
+            self.hotkey = False
+        if self.settings:
+            gui.DestroyWindow(self.settings)
+        if self.overlay:
+            self.overlay.close()
+            self.overlay = None
+        if self.session:
+            self.sdk.bx_live_close(self.session)
+            self.session = C.c_void_p()
+        self.target,self.last_snapshot = None,None
+        self.action_sequence = self.thinking_sequence = 0
+        self.terminal = False
+        self.enabled = True
+        gui.EnableWindow(self.toggle_button,False)
+        gui.EnableWindow(self.stop_button,False)
+
+    def notify_prompt(self, generation, prompt):
+        self.prompts.put((generation,prompt))
+        gui.PostMessage(self.picker,PROMPT,0,0)
+
+    def send(self):
+        try:
+            while True:
+                generation,prompt = self.prompts.get_nowait()
+                if generation!=self.generation or not self.session:
+                    continue
+                data = prompt.encode('utf-8')
+                result = -2 if self.terminal else self.sdk.bx_live_prompt(self.session,data,len(data))
+                if result!=0:
+                    message = 'Prompt 最长 4096 个 UTF-8 字节' if result==-1 else '请回到窗口选择器重新捕获'
+                    if self.overlay:
+                        self.overlay.log('status',message)
+                    self.report(message)
+                elif self.overlay:
+                    self.overlay.log('prompt',prompt)
+                    self.overlay.publish('已发送 · 等待模型')
+        except Empty:
+            pass
+
+    def poll(self):
+        if not self.session:
+            return
+        snapshot = Snapshot(C.sizeof(Snapshot))
+        if self.sdk.bx_live_poll(self.session,C.byref(snapshot))!=0:
+            return
+        received = bytes(snapshot)
+        if received==self.last_snapshot:
+            return
+        self.last_snapshot = received
+        status,action,thinking = (value.decode('utf-8','replace') for value in
+                                  (snapshot.status,snapshot.action,snapshot.thinking_detail or snapshot.thinking))
+        if snapshot.phase in (STOPPED,FAILED):
+            self.terminal = True
+            if self.hotkey:
+                user32.UnregisterHotKey(self.picker,1)
+                self.hotkey = False
+            gui.EnableWindow(self.toggle_button,False)
+            if self.overlay and snapshot.phase==FAILED and gui.IsWindow(self.target[0]):
+                self.overlay.update_thinking('')
+                self.overlay.log('status',status)
+                self.overlay.publish('会话中止 · 可重新捕获')
+            else:
+                self.detach()
+                gui.ShowWindow(self.picker,con.SW_RESTORE)
+            self.report(status)
+            return
+        if snapshot.ready and self.overlay is None:
+            generation = self.generation
+            self.overlay = WindowOutputOverlay(self.target[0],f'{TITLE} · 会话',position='bottom-left',
+                                               on_submit=lambda prompt:self.notify_prompt(generation,prompt),
+                                               on_settings=lambda:gui.PostMessage(self.picker,SETTINGS,generation,0),
+                                               transcript=True)
+        if snapshot.ready and not self.hotkey and snapshot.phase==READY:
+            status += ' · F10 已占用，可在主窗口暂停'
+        if self.overlay:
+            if not self.enabled:
+                status = f'已暂停 · {status}' if not status.startswith('已暂停') else status
+            if snapshot.action_sequence!=self.action_sequence:
+                self.action_sequence = snapshot.action_sequence
+                self.overlay.log('action',action)
+            if snapshot.thinking_sequence!=self.thinking_sequence:
+                self.thinking_sequence = snapshot.thinking_sequence
+                self.overlay.update_thinking(thinking,streaming=snapshot.thinking_state==THINKING_STREAMING,
+                    completed=snapshot.thinking_state==THINKING_COMPLETE,tokens=snapshot.thinking_tokens)
+            metrics = []
+            if snapshot.context_capacity:
+                metrics.append(f'上下文 {snapshot.context_tokens:,} / {snapshot.context_capacity:,}')
+            if snapshot.inference_ms:
+                metrics.append(f'推理 {snapshot.inference_ms:.0f} ms')
+            if snapshot.input_ms:
+                metrics.append(f'输入 {snapshot.input_ms:.0f} ms')
+            self.overlay.show_telemetry('   ·   '.join(metrics))
+            self.overlay.publish(status)
+        self.report(status)
+
+    def toggle(self):
+        if not self.session or self.terminal:
+            return
+        if self.sdk.bx_live_set_enabled(self.session,int(not self.enabled))==0:
+            self.enabled = not self.enabled
+            gui.SetWindowText(self.toggle_button,'暂停' if self.enabled else '恢复')
+            message = '已恢复 · 等待新画面或 Prompt' if self.enabled else '已暂停 · F10 恢复'
+            if self.overlay:
+                self.overlay.publish(message)
+            self.report(message)
+
+    def picker_event(self, hwnd, message, wp, lp):
+        if message==con.WM_COMMAND:
+            control, code = wp&0xFFFF,(wp>>16)&0xFFFF
+            if control==11:
+                self.refresh()
+            elif control==12 or (control==10 and code==con.LBN_DBLCLK):
+                self.attach()
+            elif control==13:
+                self.detach()
+                self.report('已结束捕获')
+            elif control==14:
+                self.toggle()
+            elif control==15:
+                self.open_settings()
+        elif message==con.WM_DRAWITEM:
+            return self.draw_control(wp,lp)
+        elif message in (con.WM_CTLCOLORSTATIC,con.WM_CTLCOLORLISTBOX):
+            return self.control_color(message,wp)
+        elif message==con.WM_TIMER and wp==1:
+            self.poll()
+        elif message==con.WM_HOTKEY and wp==1:
+            self.toggle()
+        elif message==PROMPT:
+            self.send()
+        elif message==SETTINGS and wp==self.generation and self.session:
+            self.open_settings()
+        elif message==con.WM_CLOSE:
+            user32.KillTimer(hwnd,1)
+            self.detach()
+            gui.DestroyWindow(hwnd)
+        elif message==con.WM_DESTROY:
+            gui.PostQuitMessage(0)
+        else:
+            return gui.DefWindowProc(hwnd,message,wp,lp)
+        return 0
+
+    def open_settings(self):
+        if self.settings:
+            try:
+                gui.SetForegroundWindow(self.settings)
+            except gui.error:
+                pass
+            return
+        self.settings = self.add_window('Lumine2SPX.Settings',f'{TITLE} · 设置',self.settings_event,(444,369),
+                                        secondary=True,register=not self.settings_registered)
+        self.settings_registered = True
+        self.control(self.settings,'STATIC','模型设置',(25,17,370,42),font=self.heading)
+        self.fields = []
+        for index,(key,label) in enumerate(LiveSettings.fields):
+            top = 72+41*index
+            self.control(self.settings,'STATIC',label,(24,top+4,189,25))
+            self.fields.append(self.control(self.settings,'EDIT',f'{getattr(self.options,key):g}',(219,top,149,27),
+                                            style=con.WS_TABSTOP|con.ES_AUTOHSCROLL))
+        description = '应用后，从下一轮推理起生效。' if self.session and not self.terminal else '应用后，将用于下一次捕获。'
+        self.settings_info = self.control(self.settings,'STATIC',description,(24,241,384,28),font=self.caption)
+        self.control(self.settings,'BUTTON','关闭',(208,282,84,36),ident=con.IDCANCEL,style=con.WS_TABSTOP)
+        self.control(self.settings,'BUTTON','应用',(302,282,96,36),ident=con.IDOK,style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
+        gui.ShowWindow(self.settings,con.SW_SHOWNORMAL)
+        try:
+            gui.SetForegroundWindow(self.settings)
+            gui.SetFocus(self.fields[0])
+        except gui.error:
+            pass
+
+    def settings_event(self, hwnd, message, wp, lp):
+        if message==con.WM_DRAWITEM:
+            return self.draw_control(wp,lp)
+        if message in (con.WM_CTLCOLOREDIT,con.WM_CTLCOLORSTATIC):
+            return self.control_color(message,wp)
+        if message==con.WM_COMMAND and wp&0xFFFF==con.IDOK:
+            try:
+                candidate = LiveSettings(*(float(gui.GetWindowText(field)) for field in self.fields))
+            except ValueError:
+                gui.SetWindowText(self.settings_info,'请检查温度、Top-p 及毫秒预算的取值。')
+                return 0
+            active = bool(self.session) and not self.terminal
+            if not active or self.apply_options(candidate):
+                self.options = candidate
+                gui.SetWindowText(self.settings_info,'已应用到当前会话。' if active else '已保存本次启动的默认模型设置。')
+            else:
+                gui.SetWindowText(self.settings_info,'当前会话无法应用设置，请重新捕获。')
+        elif message==con.WM_CLOSE or (message==con.WM_COMMAND and wp&0xFFFF==con.IDCANCEL):
+            gui.DestroyWindow(hwnd)
+            if self.target and gui.IsWindow(self.target[0]):
+                try:
+                    gui.SetForegroundWindow(self.target[0])
+                except gui.error:
+                    pass
+        elif message==con.WM_DESTROY:
+            self.settings = None
+        else:
+            return gui.DefWindowProc(hwnd,message,wp,lp)
+        return 0
+
+
+def entry():
+    user32.SetProcessDpiAwarenessContext(C.c_void_p(-4))
+    try:
+        Desktop().run()
+    except Exception as problem:
+        location = Path(os.environ.get('LOCALAPPDATA',''))/'Stellaria'/'Lumine2 SPX Edition'
+        location.mkdir(parents=True,exist_ok=True)
+        (location/'desktop-error.log').write_text(traceback.format_exc(),encoding='utf-8')
+        gui.MessageBox(0,f'软件无法启动。\n{problem}',TITLE,con.MB_OK|con.MB_ICONERROR)
+        raise

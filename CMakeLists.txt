@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.23)
+project(Lumine2SPXEdition LANGUAGES CXX)
+
+if(NOT WIN32)
+    message(FATAL_ERROR "The desktop launcher targets Windows")
+endif()
+
+add_executable(Lumine2SPX WIN32 src/launcher.cpp)
+target_compile_features(Lumine2SPX PRIVATE cxx_std_20)
+target_compile_definitions(Lumine2SPX PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_link_libraries(Lumine2SPX PRIVATE user32)
+set_target_properties(Lumine2SPX PROPERTIES OUTPUT_NAME "Lumine 2 SPX Edition")
+if(MSVC)
+    target_compile_options(Lumine2SPX PRIVATE /utf-8)
+    set_property(TARGET Lumine2SPX PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+endif()
