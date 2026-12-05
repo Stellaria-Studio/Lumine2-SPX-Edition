@@ -1,6 +1,6 @@
 # Lumine 2 SPX Edition
 
-**Stellaria Studio · Powered by BasicX**
+**Powered by BasicX, Stellaria Studio**
 
 A local Windows desktop app for Lumine 2. Select a game window, send a task from the overlay, and watch action and thinking updates separately. The model runs locally with **SPX MP 3.5a** weights.
 
@@ -8,7 +8,7 @@ The quantized weights, license and model card are on [Hugging Face](https://hugg
 
 ## Quick start
 
-1. Get the Windows x64 portable ZIP from [GitHub Releases](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) and extract the entire folder to a writable location.
+1. Get the Windows x64 portable ZIP from the [Technical Preview release](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/v0.1.1) and extract the entire folder to a writable location.
 2. Open **Lumine 2 SPX Edition.exe**, choose an open window, and click **Capture selected window** (捕获所选窗口).
 3. Send a task from the bottom-left overlay. The first task downloads and verifies the model (4.22 GB), the GPU runtime bundle (1.24 GB) and the pinned Triton wheel. A later session resumes an interrupted download.
 4. Press **F10** to pause or resume. **Ctrl+Shift+Enter** focuses the prompt box. Send another prompt to update the current task.
@@ -24,6 +24,8 @@ Latency depends on the scene, output length, and other GPU work. A 720p replay a
 ## Source and SDK
 
 The desktop launcher, overlay, C ABI bindings and adapters are published under Apache 2.0. **BasicX for Lumine 2 SDK** is included in the portable package and is also available as a binary SDK ZIP in the same release. See the [SDK guide](SDK.md) and [third-party notices](NOTICE.md).
+
+The closed-source SDK binaries in the Technical Preview are free to use, evaluate, integrate, and redistribute under **SCL-TP 1.0**. Redistribution includes the attribution **Powered by BasicX, Stellaria Studio**. The applicable official release will use AGPL v3 / SCL dual licensing under the terms stated in the addendum. [SDK binary license](licenses/SCL-TP-1.0.txt)
 
 ## 中文
 

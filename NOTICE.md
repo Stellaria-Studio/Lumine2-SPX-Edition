@@ -1,6 +1,6 @@
 # Notices
 
-Lumine 2 SPX Edition desktop and adapter source © 2026 Stellaria Studio. The sources in this repository are available under Apache 2.0. The portable package includes the separately licensed BasicX runtime and the binary SDK described in [SDK-BINARY-NOTICE.md](SDK-BINARY-NOTICE.md).
+Lumine 2 SPX Edition desktop and adapter source © 2026 Stellaria Studio. The adapter and its header are available under Apache 2.0. The portable package includes the BasicX runtime and SDK binaries under SCL-TP 1.0. [SDK binary notice](SDK-BINARY-NOTICE.md)
 
 ## Lumine 2
 

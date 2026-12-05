@@ -1,0 +1,123 @@
+Stellaria Commercial License
+Technical Preview Addendum, Version 1.0
+Short Name: SCL for Technical Preview (SCL-TP 1.0)
+Applicable Product: BasicX for Lumine 2 SDK — Technical Preview
+Copyright © 2026 Stellaria Studio. All rights reserved.
+1. Purpose and Scope
+The Stellaria Commercial License — Technical Preview Addendum ("SCL-TP") is a specialized licensing instrument within the Stellaria Commercial License ("SCL") framework.
+
+This License is intended to provide developers, researchers, individuals, and organizations with free access to designated Technical Preview releases of Stellaria products, facilitating technical evaluation, experimentation, integration, and ecosystem development prior to their official release.
+
+This License applies exclusively to software components expressly designated by Stellaria Studio as being distributed under SCL-TP (the "Software").
+
+For such components, this License constitutes a standalone grant of permission. No separate commercial license agreement is required to exercise the rights expressly granted herein.
+2. Grant of License
+Subject to compliance with this License, Stellaria Studio grants you a worldwide, non-exclusive, royalty-free license to:
+- Download, install, execute, and use the Software free of charge.
+- Evaluate, benchmark, and conduct technical research using the Software.
+- Integrate the Software into your own applications, systems, products, and development workflows through its provided interfaces.
+- Develop independent applications, extensions, integrations, and tools based on the Software's publicly provided APIs and SDK interfaces.
+- Reproduce and redistribute unmodified binary releases of the Software in accordance with Section 4.
+These permissions are available to individuals, academic institutions, research organizations, and commercial entities.
+
+No license fees or royalties are payable to Stellaria Studio for exercising the rights expressly granted under this License.
+3. Proprietary Software and Intellectual Property
+The Software is provided as proprietary, closed-source software during the Technical Preview period, except for components expressly released under separate licenses.
+
+All intellectual property rights in Stellaria-owned components of the Software, including its source code, algorithms, computational architectures, implementations, and proprietary optimization technologies, remain with Stellaria Studio or their respective rights holders.
+
+Except where expressly permitted by applicable law or separately authorized in writing by Stellaria Studio, you may not:
+- Reverse engineer, decompile, or disassemble proprietary components of the Software.
+- Circumvent technical protection measures for the purpose of obtaining proprietary source code or protected implementations.
+- Modify proprietary binaries or redistribute unauthorized modifications thereof.
+- Remove or falsify copyright, licensing, or attribution notices.
+- Claim ownership or authorship of proprietary Stellaria technology.
+Access to the Software does not constitute a transfer of intellectual property ownership or an entitlement to its proprietary source code.
+
+These restrictions do not apply to independently licensed third-party or open-source components to the extent that their respective licenses permit such activities.
+4. Redistribution and Attribution
+You may redistribute unmodified binary releases of the Software, either independently or as part of another application, software package, or product, provided that:
+1. A complete copy of this License accompanies the redistributed Software.
+2. All applicable copyright, licensing, and third-party notices are preserved.
+3. The Software remains available to recipients without a separate SDK license fee.
+4. The following attribution is clearly and reasonably accessible to recipients:
+Powered by BasicX, Stellaria Studio
+
+The attribution may be displayed in the product's About page, documentation, README, distribution page, credits section, or another reasonably accessible location associated with the redistributed product.
+
+Recipients receive their rights to the Software directly under this License. Redistributors may not impose additional restrictions that prevent recipients from exercising the rights granted herein.
+
+You may charge for your independently developed products, services, or other components distributed alongside the Software. However, you may not independently sell, sublicense for a fee, or otherwise charge recipients for access to the Software itself without separate written authorization from Stellaria Studio.
+
+Mere use of the Software, without redistribution, does not require public attribution.
+5. Independent Applications and Integrations
+This License does not require applications, extensions, tools, or other independently developed software that use the Software through its provided interfaces to disclose their source code or adopt any particular license.
+
+You retain ownership of your independently developed intellectual property.
+
+No ownership rights in your independent applications or integrations are transferred to Stellaria Studio solely as a result of using the Software.
+
+The proprietary components of the Software itself remain subject to this License when redistributed.
+6. Third-Party Components
+The Software may be distributed alongside, integrated with, or used in conjunction with third-party software, models, libraries, and other materials.
+
+Such components remain governed by their respective licenses and intellectual property rights.
+
+In particular, original Lumine 2 software and model weights distributed under the Apache License, Version 2.0, remain subject to that license.
+
+Nothing in SCL-TP shall supersede, restrict, or otherwise diminish any rights independently granted under applicable third-party or open-source licenses.
+
+Where a third-party component requires separate attribution, license notices, or other compliance measures, those requirements must be observed independently of this License.
+7. Trademarks and Product Identity
+The names Stellaria Studio, BasicX, and associated Stellaria product identities remain the property of their respective rights holders.
+
+This License permits reasonable use of such names for required attribution, factual identification, and accurate descriptions of technical compatibility or integration.
+
+It does not grant permission to represent an independent product as an official Stellaria product or imply endorsement, certification, partnership, or affiliation without prior authorization.
+8. Transition to Official Release and Dual Licensing
+The Technical Preview represents a pre-release stage of the Software and is not intended to establish its permanent licensing model.
+
+Upon the official release of the applicable product, Stellaria Studio will make its eligible proprietary software available under a dual-licensing model consisting of:
+- The GNU Affero General Public License, Version 3 (AGPL v3).
+- The Stellaria Commercial License (SCL).
+Users of the officially released software may elect to receive the applicable software under either licensing option, subject to the terms of the selected license.
+
+The official AGPL v3 release will provide the corresponding source code in accordance with the requirements of that license.
+
+The commercial licensing option will be governed by the applicable Stellaria Commercial License terms.
+
+The transition to dual licensing does not automatically change the licensing terms of previously distributed Technical Preview releases. Existing copies remain governed by the license under which they were lawfully obtained, unless Stellaria Studio expressly makes those releases available under additional licensing terms.
+
+Third-party components remain governed by their respective licenses.
+9. Technical Preview Status
+The Software is provided as a Technical Preview and may contain incomplete implementations, experimental features, defects, compatibility limitations, or performance inconsistencies.
+
+Stellaria Studio may modify, improve, replace, or discontinue the distribution of Technical Preview releases.
+
+No guarantee is made regarding feature completeness, API stability, backward compatibility, performance, availability, maintenance, or technical support.
+10. Disclaimer of Warranty and Limitation of Liability
+To the maximum extent permitted by applicable law, the Software is provided without warranties of any kind, whether express, implied, or statutory, including warranties concerning quality, reliability, fitness for a particular purpose, and non-infringement.
+
+You are responsible for determining whether the Software is suitable for your intended use.
+
+To the maximum extent permitted by applicable law, Stellaria Studio and its contributors shall not be liable for damages, data loss, system failures, business interruptions, or other losses arising from the use, redistribution, or inability to use the Software.
+
+Nothing in this License excludes or limits liability where such exclusion or limitation is prohibited by applicable law.
+11. Term and Termination
+The rights granted under this License remain valid for lawfully obtained Technical Preview releases unless terminated for material non-compliance with its terms.
+
+Upon termination, you must cease exercising the rights granted under this License, except where those rights are independently granted under another applicable license.
+
+Termination of your rights does not automatically terminate the rights of downstream recipients who have lawfully received the Software and remain compliant with this License.
+12. Reservation of Rights
+All rights not expressly granted under this License are reserved by Stellaria Studio or the respective rights holders.
+
+This License does not limit any rights granted independently under applicable law, third-party licenses, or separate written agreements.
+
+Stellaria Commercial License — Technical Preview Addendum 1.0
+
+Developed by Stellaria Studio.
+
+Powered by BasicX, Stellaria Studio.
+
+Copyright © 2026 Stellaria Studio.
