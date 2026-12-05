@@ -4,14 +4,18 @@
 
 A local Windows desktop app for Lumine 2. Select a game window, send a task from the overlay, and watch action and thinking updates separately. The model runs locally with **SPX MP 3.5a** weights.
 
+The quantized weights, license and model card are on [Hugging Face](https://huggingface.co/Ethereal2007/Lumine2-SPX-Edition).
+
 ## Quick start
 
-1. Get the Windows x64 portable package from [GitHub Releases](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) and extract the entire folder.
+1. Get the Windows x64 portable ZIP from [GitHub Releases](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) and extract the entire folder to a writable location.
 2. Open **Lumine 2 SPX Edition.exe**, choose an open window, and click **Capture selected window** (捕获所选窗口).
-3. Send a task from the bottom-left overlay. The first task downloads and verifies the model (about 4.2 GB) and prepares the required runtime components. A later session resumes an interrupted download.
+3. Send a task from the bottom-left overlay. The first task downloads and verifies the model (4.22 GB), the GPU runtime bundle (1.24 GB) and the pinned Triton wheel. A later session resumes an interrupted download.
 4. Press **F10** to pause or resume. **Ctrl+Shift+Enter** focuses the prompt box. Send another prompt to update the current task.
 
-Use a recent NVIDIA driver with CUDA 13.1 support. The preview was tested on Windows 11 x64 with a 12 GB RTX 5070. Allow about 10 GB free on the Windows user-profile drive for the first model download and extraction. Input requires the selected window in the foreground. An elevated game may require the desktop app to run at the same Windows privilege level.
+Use a recent NVIDIA driver with CUDA 13.1 support. The preview was tested on Windows 11 x64 with a 12 GB RTX 5070. Allow about 13 GB of free space for first-use downloads and extraction. Input requires the selected window in the foreground. An elevated game may require the desktop app to run at the same Windows privilege level.
+
+To prepare an offline installation, extract both Windows ZIPs into the same parent folder. Extract the model ZIP so that `Assets/Model/spx-weights.json` is present, then extract the `cp313-cp313-win_amd64` wheel to `Runtime/Packages/` as a ZIP. [Pinned Triton wheel](https://pypi.org/project/triton-windows/3.5.1.post22/#files)
 
 ## Preview limits
 
