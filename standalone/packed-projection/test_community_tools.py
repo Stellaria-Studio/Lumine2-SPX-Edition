@@ -67,6 +67,34 @@ class PackToolTests(unittest.TestCase):
             cli("verify", "--archive", a, "--expect-sha256", "0" * 64, ok=False)
             cli("verify", "--expect-sha256", h, ok=False)
 
+    def test_projection_fixture_w3_and_fp4_complete_roundtrip(self):
+        for kind, expected in (("w3", [26, 39, 52]), ("fp4", [18.5, 27.75, 37])):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as d:
+                root = Path(d) / kind
+                meta = json.loads(cli("projection-fixture", "generate", kind, root))
+                self.assertEqual([row[0] for row in meta["expected_output"]], expected)
+                self.assertEqual([row[1] for row in meta["expected_output"]], [-x for x in expected])
+                report = json.loads(cli("projection-fixture", "verify", kind, root))
+                self.assertTrue(report["packing_bit_exact"])
+                self.assertFalse(report["gpu_validation"])
+                self.assertFalse(report["rocm_validation"])
+                self.assertEqual(report["cpu_numeric_check"]["values"], 54)
+                self.assertEqual(report["cpu_numeric_check"]["max_absolute_error"], 0)
+                candidate = Path(d) / "result.bin"
+                data = bytearray((root / "expected-fp32.bin").read_bytes())
+                struct.pack_into("<f", data, 0, expected[0] + 0.000004)
+                candidate.write_bytes(data)
+                got = json.loads(cli("projection-fixture", "verify", kind, root, "--candidate-output", candidate))
+                self.assertGreater(got["candidate_numeric_check"]["max_absolute_error"], 0)
+                struct.pack_into("<f", data, 0, expected[0] + 0.00002)
+                candidate.write_bytes(data)
+                cli("projection-fixture", "verify", kind, root, "--candidate-output", candidate, ok=False)
+                target = root / "weights.bin"
+                modified = bytearray(target.read_bytes())
+                modified[0] ^= 1
+                target.write_bytes(modified)
+                cli("projection-fixture", "verify", kind, root, ok=False)
+
     def test_cli_rebuild_check_compares_actual_bytes(self):
         path = ROOT / "w3-indexed" / "operator.ptx"
         self.assertIn("Byte-identical", cli("check-rebuild", "w3-indexed", path))

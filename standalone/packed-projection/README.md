@@ -61,3 +61,23 @@ python -m unittest -v test_community_tools
 See [caller-owned integration](community/README.md#caller-owned-integration)
 and the component ABI for buffer meanings. None of the commands grants
 support for ROCm, llama.cpp, SASH, full-model execution, or Blackwell.
+
+### Portable projection smoke
+
+For a complete CPU-only integration fixture, including activations, packed
+weights, scales, layout, expected FP32 results and per-file SHA-256:
+
+```sh
+python community_pack.py projection-fixture generate w3 fixture-w3
+python community_pack.py projection-fixture verify w3 fixture-w3
+python community_pack.py projection-fixture generate fp4 fixture-fp4
+python community_pack.py projection-fixture verify fp4 fixture-fp4 --candidate-output my-result.bin
+```
+
+The fixtures are translated from the two published CUDA smokes, but this tool
+does **not** use CUDA, HIP/ROCm, or model weights. Verification requires exact
+packing bytes and independently checks all 54 CPU reference outputs. An
+optional external result file must contain exactly 54 finite, row-major,
+little-endian FP32 values, within absolute tolerance `1e-5`. Accepting such a
+result proves only fixture numeric agreement, not how it was produced. Keep
+the external result file outside the fixture directory.

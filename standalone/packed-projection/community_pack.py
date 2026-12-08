@@ -10,6 +10,7 @@ from pathlib import Path
 import zipfile
 
 from community_tools import doctor, layout, pack_i8
+from projection_fixture import generate, verify as verify_fixture
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = "community-pack.json"
@@ -22,7 +23,7 @@ COMPONENT_FILES = {
     "operator.stsl", "operator.ptx", "abi.json", "CMakeLists.txt", "packed_projection_smoke.c",
 }
 COMMUNITY_FILES = {
-    "LICENSE", "README.md", "community_pack.py", "community_tools.py", "test_community_tools.py", "community/README.md", "community/CMakeLists.txt",
+    "LICENSE", "README.md", "community_pack.py", "community_tools.py", "projection_fixture.py", "test_community_tools.py", "community/README.md", "community/CMakeLists.txt",
     "community/spx_mp35a_projection.c", "community/spx_mp35a_projection.h",
     "community/tests/cuda.h", "community/tests/test_launch.c",
 }
@@ -124,10 +125,24 @@ def main():
     fixture.add_argument("input", type=Path)
     fixture.add_argument("output", type=Path)
     fixture.add_argument("width", type=int)
+    portable = sub.add_parser("projection-fixture", help="generate or verify the complete portable projection smoke")
+    portable.add_argument("action", choices=("generate", "verify"))
+    portable.add_argument("format", choices=("w3", "fp4"))
+    portable.add_argument("directory", type=Path)
+    portable.add_argument("--candidate-output", type=Path, help="check an external little-endian FP32 result")
     pack = sub.add_parser("build", help="write a deterministic allowlisted ZIP")
     pack.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
+        if args.cmd == "projection-fixture":
+            if args.action == "generate":
+                if args.candidate_output is not None:
+                    raise ValueError("--candidate-output applies only to verification")
+                report = generate(args.format, args.directory)
+            else:
+                report = verify_fixture(args.format, args.directory, args.candidate_output)
+            print(json.dumps(report, indent=2))
+            return
         if args.cmd == "layout":
             print(json.dumps(layout(args.format, args.rows, args.columns, args.width), indent=2))
             return
