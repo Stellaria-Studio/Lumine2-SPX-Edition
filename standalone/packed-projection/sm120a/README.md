@@ -1,7 +1,11 @@
-# SM120a offline candidate verifier (format draft)
+# SM120a community transition toolkit
 
-This directory is **not** an SM120a release. It contains no production
-operators, compiled modules, or approved inventory. This tool checks the
+For a standalone model replay, start with the [runtime guide](runtime/README.md).
+The verifier below handles a separate single-entry operator-candidate format.
+
+## Offline candidate verifier
+
+The offline verifier does not include an independent approval inventory. It checks the
 approved file set and exact artifact bytes, plus offline CUDA ELF metadata.
 It does not load a module into the driver, execute a kernel, verify that source
 rebuilds the binary, or qualify an entire model. A separate release process

@@ -1,0 +1,10 @@
+# Install official PyTorch CUDA wheels first; see README.
+transformers==5.11.0
+tokenizers==0.22.2
+fla-core==0.6.0
+triton-windows==3.5.1.post22
+nvidia-cutlass-dsl[cu13]==4.9.0
+cuda-bindings==13.5.0
+apache-tvm-ffi==0.1.16
+numpy
+Pillow
