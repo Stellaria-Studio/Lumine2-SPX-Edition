@@ -9,6 +9,7 @@ Build in a CUDA 13.1 developer terminal with an available host compiler:
 ```sh
 nvcc -cubin -arch=sm_120a -O3 operator.cu -o operator.cubin
 cuobjdump --dump-elf-symbols operator.cubin
+python smoke.py operator.cubin
 ```
 
 Launch entry `spx_w3_gemv_bf16` with block x=128 and grid x=ceil(N/4),
