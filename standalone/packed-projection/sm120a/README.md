@@ -1,0 +1,48 @@
+# SM120a offline candidate verifier (format draft)
+
+This directory is **not** an SM120a release. It contains no production
+operators, compiled modules, or approved inventory. This tool checks the
+approved file set and exact artifact bytes, plus offline CUDA ELF metadata.
+It does not load a module into the driver, execute a kernel, verify that source
+rebuilds the binary, or qualify an entire model. A separate release process
+must review source and licensing, reproduce the compiled artifacts, and pass
+real RTX 5070 tests. Leave the existing SM89 preview and its ZIP unchanged.
+
+## Verify an authorized candidate
+
+Requires Python 3.10+ and NVIDIA CUDA Toolkit `cuobjdump` with SM120a support,
+tested with CUDA 13.1. The verifier does not need a GPU, BasicX, or an SDK.
+From this directory:
+
+```sh
+python verify.py path/to/candidate --approval path/to/approved-files.json --approval-sha256 APPROVED_SHA256
+python -m unittest -v test_verify
+```
+
+Use the approval JSON and its SHA-256 pin from an **independent trusted
+release authority**. Neither is included in candidate output, and hashing an
+untrusted approval file yourself does not make it trusted. A pinned approval
+file is an input to this tool, not a digital signature. If `cuobjdump` is not on
+PATH, provide the local Toolkit executable via `--cuobjdump`.
+
+The candidate directory contains only `manifest.json` and a directory per
+component. Each component contains one `operator.cubin`, one `abi.json`, and
+the independently approved, flat `source/` inventory. Names and SHA-256
+digests are exact. Directory links and extra files are rejected.
+
+Both JSON records have `target` set to `cuda.sm120a` and a nonempty `components`
+object. Each key is the component's lowercase dash-separated ID; its value
+has an `entry` (the only CUDA launch entry) and a `sha256` object mapping
+relative paths to lowercase file digests. The ABI describes the same `name`
+and a three-integer `threadGroupSize`. The candidate record uses schema
+`stellaria.spx-community-sm120a-candidate.v1`; the external approval uses
+`stellaria.spx-community-sm120a-approved-files.v1`. Except for schema, both
+records must agree exactly. There is intentionally no template approval.
+
+The verifier first checks native CUDA ELF header fields, then consults
+`cuobjdump` for exact SM120a and actual exported `STO_ENTRY` symbols. SM120
+and SM120a can share the same raw ELF e_flags (observed with CUDA 13.1);
+neither those flags alone nor a manifest target string are accepted. Tests
+compile tiny original synthetic PTX with `ptxas` on the CPU to verify that
+generic SM120 and a module with an extra launch entry are both rejected.
+No GPU work is performed during these tests.
