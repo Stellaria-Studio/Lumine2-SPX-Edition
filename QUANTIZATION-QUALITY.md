@@ -79,8 +79,20 @@ Restoring the first visual attention QKV projection alone to original BF16 in th
 
 Three paths produced different openings for the incident log. A identified the incident number, D mentioned an offline terminal, and F named an incorrect destination. None completed the requested answer in the allotted generation budget. The two screenshot action prompts did not complete their action protocol in any path within 32 tokens. The Cyberpunk frame elicited a motorcycle, bicycle, and generic two-wheeled-vehicle description in A, D, and F respectively. The sample is too small to infer an accuracy change or rank application capability.
 
-The separate four-task closed-loop substitute used model-generated actions in rendered interaction tasks. Neither the baseline nor the initial universal prompt completed a task. These are simulator outcomes and do not establish live gameplay success. Stock SASH, a matched Strict packed path, and semantic recall at 128K remain open comparisons. The released MP 3.5a weights are unchanged.
+The separate four-task closed-loop substitute used model-generated actions in rendered interaction tasks. Neither the baseline nor the initial universal prompt completed a task. These are simulator outcomes and do not establish live gameplay success. Stock SASH and a matched Strict packed path remain open comparisons. The released MP 3.5a weights are unchanged.
+
+## 5. Long-history recall
+
+Three incident logs used 32,239, 63,700, and 129,121 input tokens, including the model's message formatting. Each task asks for the current destination, exact tracking ID, and recovery instruction amid closed incident records. The complete fixture SHA-256 is `26c0a576d832cc937560a1dcefd00cee31ffdae4e3172223b0d720d2fda27c23`. Each request allowed up to 48 generated tokens.
+
+| Actual prompt tokens | Selective history | Full retained history |
+| ---: | --- | --- |
+| 32,239 | Chose a closed incident | Recovered the destination and recovery instruction, but shortened the ID |
+| 63,700 | Chose the wrong destination and ID | Repeated unrelated entries from the log |
+| 129,121 | Chose an unrelated destination and ID | No paired measurement |
+
+Neither tested execution mode produced an entirely correct answer. Full access helped recover two of three facts in the shorter case and did not resolve the longer case. These examples show why resident capacity and verified recall need separate qualification. The original checkpoint did not run these longer probes, so their failures cannot be assigned to quantization alone.
 
 ## 中文摘要
 
-WikiText-103 困惑度由 44.63 升至 56.69，MMLU-Pro 直接选项评分的变化未达统计显著。新增六个样例固定提示词和目标 Token，分别对照原始 BF16、还原后的 MP 3.5a BF16 执行，以及 RTX 5070 原生推理。量化和运行路径都改变了输出，10,346-token 长日志的自由输出出现实际召回偏差。首轮四种替代任务两组均未完成，仍需官方 SASH、128K 语义召回和实机闭环证据。现有结果无法估计整体能力保留率。
+WikiText-103 困惑度由 44.63 升至 56.69，MMLU-Pro 直接选项评分的变化未达统计显著。六个样例对照原始 BF16、还原后的 MP 3.5a BF16 执行和 RTX 5070 原生推理。量化和运行路径都改变了输出。约 32K、64K 和 129K 的日志召回均未完整答对。较短样例的全历史路径找回两项信息，仍答错了追踪编号。首轮四种替代任务两组均未完成。现有结果无法估计整体能力保留率。
