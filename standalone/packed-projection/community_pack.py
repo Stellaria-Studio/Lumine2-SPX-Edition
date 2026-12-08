@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+"""Verify or build the standalone, source-inclusive SM89 projection pack."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import zipfile
+
+ROOT = Path(__file__).resolve().parent
+MANIFEST = "community-pack.json"
+SCHEMA = "stellaria.spx-mp35a-community-projection.v1"
+COMPONENTS = {
+    "w3-indexed": "core_mxfp4_w3_linear_mmq_i8_indexed",
+    "scaled-fp4-tile16": "core_scaled_fp4_linear_mmq_i8_tile16",
+}
+COMPONENT_FILES = {
+    "operator.stsl", "operator.ptx", "abi.json", "CMakeLists.txt", "packed_projection_smoke.c",
+}
+COMMUNITY_FILES = {
+    "LICENSE", "README.md", "community_pack.py", "community/README.md", "community/CMakeLists.txt",
+    "community/spx_mp35a_projection.c", "community/spx_mp35a_projection.h",
+    "community/tests/cuda.h", "community/tests/test_launch.c",
+}
+FILES = COMMUNITY_FILES | {
+    f"{name}/{file}" for name in COMPONENTS for file in COMPONENT_FILES | {"component.json"}
+}
+
+
+def read(root, name):
+    path = root
+    for part in name.split("/"):
+        path = path / part
+        if path.is_symlink():
+            raise ValueError(f"symlink is not a package member: {name}")
+    if not path.is_file() or path.stat().st_size > 16 * 1024 * 1024:
+        raise ValueError(f"invalid package member: {name}")
+    return path.read_bytes()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def checked_members(root):
+    contents = {p: read(root, p) for p in sorted(FILES)}
+    manifest_bytes = read(root, MANIFEST)
+    manifest = json.loads(manifest_bytes)
+    if (manifest.get("schema") != SCHEMA or manifest.get("architectures") != ["cuda.sm89"]
+            or manifest.get("requires_basicx_runtime") is not False
+            or manifest.get("sha256") != {p: digest(data) for p, data in contents.items()}):
+        raise ValueError("community manifest identity or file hashes do not match")
+    for name, entry in COMPONENTS.items():
+        meta = json.loads(contents[f"{name}/component.json"])
+        abi = json.loads(contents[f"{name}/abi.json"])
+        if (meta.get("entry") != entry or abi.get("name") != entry
+                or abi.get("threadGroupSize") != [128, 1, 1]
+                or meta.get("target") != "ptx" or meta.get("hardware_pack") != "cuda.sm89"
+                or meta.get("requires_basicx_runtime") is not False
+                or meta.get("source_license") != "AGPL-3.0-or-later"
+                or meta.get("sha256") != {
+                    member: digest(contents[f"{name}/{member}"]) for member in COMPONENT_FILES
+                }
+                or b".target sm_89" not in contents[f"{name}/operator.ptx"]
+                or f".entry {entry}(".encode() not in contents[f"{name}/operator.ptx"]):
+            raise ValueError(f"sealed SM89 component identity mismatch: {name}")
+    return {**contents, MANIFEST: manifest_bytes}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("verify", help="verify exact hashes and sealed component identities")
+    pack = sub.add_parser("build", help="write a deterministic allowlisted ZIP")
+    pack.add_argument("output", type=Path)
+    args = parser.parse_args()
+    try:
+        files = checked_members(ROOT)
+        if args.cmd == "verify":
+            print(f"Verified {len(files)} files; two sealed SM89 projections.")
+            return
+        # Exclusive creation prevents overwriting a previously published archive.
+        with zipfile.ZipFile(args.output, "x") as archive:
+            for file, data in sorted(files.items()):
+                info = zipfile.ZipInfo(file, (1980, 1, 1, 0, 0, 0))
+                info.create_system = 3
+                info.external_attr = 0o100644 << 16
+                archive.writestr(info, data)
+        print(f"{digest(args.output.read_bytes())}  {args.output}")
+    except (OSError, ValueError, TypeError, KeyError) as e:
+        parser.exit(1, f"{e}\n")
+
+
+if __name__ == "__main__":
+    main()

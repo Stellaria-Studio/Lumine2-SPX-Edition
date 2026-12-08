@@ -21,3 +21,7 @@ ctest --test-dir build-w3 --output-on-failure
 The RTX 4090 builds reproduced each sealed PTX byte for byte. Independent CUDA Driver tests verified 54 outputs for each component, including a partial input block for scaled FP4. The job identifiers were `dd356295-79f6-43e2-8c5f-de8d60b1a2c6` and `b8cc2068-306b-446b-a6be-92339ec3f81a`.
 
 The component source is available under AGPL-3.0-or-later. The repository's SCL-TP notice applies to the separately distributed Stellaria SDK binaries. [AGPL license](LICENSE) · [SDK binary notice](../../SDK-BINARY-NOTICE.md)
+
+For downstream integration, use the [SM89 community projection preview](community/README.md).
+It includes a caller-owned CUDA Driver wrapper and deterministic source pack
+builder with a file allowlist. It does not add a BasicX Runtime dependency.

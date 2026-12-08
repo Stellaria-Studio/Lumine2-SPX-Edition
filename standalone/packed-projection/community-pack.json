@@ -1,0 +1,32 @@
+{
+  "schema": "stellaria.spx-mp35a-community-projection.v1",
+  "architectures": [
+    "cuda.sm89"
+  ],
+  "status": "projection-preview",
+  "requires_basicx_runtime": false,
+  "license": "AGPL-3.0-or-later; separate written Stellaria Commercial License available",
+  "sha256": {
+    "LICENSE": "2308f732ef2ca97dfb797737e6325aa681f60ebe7ae3ec5886eb573aaa0bd94c",
+    "README.md": "268ee7aa7f6d767b008562c9f664e2fbc9bd7229d3ab130cfcbe6e1a31b72aec",
+    "community/CMakeLists.txt": "6a1af113c16ff7ca9afddfb3341381cb145aba69a12d15a8afed525ffdd23fcd",
+    "community/README.md": "e7013dca035fad9c814e95ba90a7fbfeea4cc975a11712c6d59be60eddeb5a1e",
+    "community/spx_mp35a_projection.c": "6db2d1109d547bf54c5f7dc4710efa93461966f1ea716756a3f4bce03c57c096",
+    "community/spx_mp35a_projection.h": "f0c8afe205cdfb0a455369449d282420a107463124e24aa2049b5f47b3162f8e",
+    "community/tests/cuda.h": "04eba41d45c4ef8f059cfad0d43cd007333850b5d6ff45002bddc6664a3c62bc",
+    "community/tests/test_launch.c": "24b48422f83fe2e413065c6dee69de4d1576fe983378f697ddbfb4176c53ae0d",
+    "community_pack.py": "b3168649be446acf78548bd041e7fb263d4a7ed3c87f98c77bbae33d1c0beb52",
+    "scaled-fp4-tile16/CMakeLists.txt": "b20082f58022c89116bd70ada48a54cca73f83ac65eb933e9dab22d4d906d2da",
+    "scaled-fp4-tile16/abi.json": "5d300ec06718317c22ae6d6260de26eb0422a66f315f398fef8a1b08d42c042e",
+    "scaled-fp4-tile16/component.json": "e20bbef855bfd08fb49d1be59a1202484a03a99d2d134ac5cd421fb990127563",
+    "scaled-fp4-tile16/operator.ptx": "fd5947f85f05ac3b0f371ee6f729aefae68d495c0dd6de9fa8066cae03b29458",
+    "scaled-fp4-tile16/operator.stsl": "1c8caf186033b5498e93ad69d1505e748cb939f281d6bed5757647bcd28cb346",
+    "scaled-fp4-tile16/packed_projection_smoke.c": "fd19e824069d597f22204c4e9a2e225be895912da38486245c673f04e595daf2",
+    "w3-indexed/CMakeLists.txt": "87a08828f55f3ac42f56248aa4887069a2ae1dabeed756c378242bc32c212e72",
+    "w3-indexed/abi.json": "c0a024b4ef37bb19fda624f49180bd5c2b4902d8e4e4a359242eab6858d67226",
+    "w3-indexed/component.json": "b03ecc89f5b64373a051c81e31f7aebf2c93186fc0ab47b208b4a1a476b8fe09",
+    "w3-indexed/operator.ptx": "17c4210a86535b33ada3d347fd8511f4cbb5daf4030a743e6d00faf0896b8302",
+    "w3-indexed/operator.stsl": "1c8caf186033b5498e93ad69d1505e748cb939f281d6bed5757647bcd28cb346",
+    "w3-indexed/packed_projection_smoke.c": "fd19e824069d597f22204c4e9a2e225be895912da38486245c673f04e595daf2"
+  }
+}

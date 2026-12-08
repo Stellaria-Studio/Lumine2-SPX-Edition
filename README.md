@@ -30,3 +30,9 @@ The closed-source SDK binaries in the Technical Preview are free to use, evaluat
 ## 中文
 
 下载 Windows 便携包后整包解压，双击程序，选择游戏窗口，在左下角发送任务。首个任务会自动下载并校验 **SPX MP 3.5a** 模型，下载中断后可续传。`F10` 暂停或恢复，`Ctrl+Shift+Enter` 聚焦输入框。当前仍是预览版，复杂任务和 720p 固定整图的稳定 500 ms 仍待验收。
+
+### Standalone community components
+
+The [SPX MP 3.5a community projection preview](standalone/packed-projection/community/README.md)
+lets other CUDA applications integrate two SM89 packed projections without the
+BasicX Runtime. It is not an MP 3.5a model runner and does not include SM120 kernels.
