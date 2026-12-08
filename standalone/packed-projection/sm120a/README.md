@@ -51,11 +51,12 @@ No GPU work is performed during these tests.
 
 Obtain the separately distributed MP 3.5a archive from the model repository:
 https://huggingface.co/Aethra2007/Lumine2-SPX-Edition. Check the archive against
-the trusted release digest before extracting it. Point the loader at the directory
+the trusted release digest before extracting it. The stager verifies the ZIP and every shard before moving the new model directory into place. Point the loader at the directory
 containing `spx-weights.json`. Supply the manifest digest from the release you
 trust (or from the already verified archive). A local self-pin is not authentication.
 
 ```sh
+python stage_weights.py MODEL_ZIP NEW_MODEL_DIRECTORY --archive-sha256 TRUSTED_ARCHIVE_SHA256
 python weights.py PATH_TO_UNPACKED_MODEL --manifest-sha256 TRUSTED_MANIFEST_SHA256 --verify-all
 python weights.py PATH_TO_UNPACKED_MODEL --manifest-sha256 TRUSTED_MANIFEST_SHA256 --tensor model.language_model.embed_tokens.weight
 ```
