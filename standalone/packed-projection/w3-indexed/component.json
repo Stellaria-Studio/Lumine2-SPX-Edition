@@ -1,0 +1,18 @@
+{
+  "schema": "basicx.frozen-operator.v1",
+  "entry": "core_mxfp4_w3_linear_mmq_i8_indexed",
+  "target": "ptx",
+  "hardware_pack": "cuda.sm89",
+  "pack_sha256": "26fbfbc5dc46239543e9e00142f8d94672147c099dd849322e0ad0b41a88238f",
+  "compiler_sha256": "4d27ade9c2550e74dc2938b3e34e39feb9154ea36de03c980f0aa58ec204b0ca",
+  "pack_qualification": "Candidate",
+  "requires_basicx_runtime": false,
+  "source_license": "AGPL-3.0-or-later",
+  "sha256": {
+    "operator.stsl": "1c8caf186033b5498e93ad69d1505e748cb939f281d6bed5757647bcd28cb346",
+    "operator.ptx": "17c4210a86535b33ada3d347fd8511f4cbb5daf4030a743e6d00faf0896b8302",
+    "abi.json": "c0a024b4ef37bb19fda624f49180bd5c2b4902d8e4e4a359242eab6858d67226",
+    "CMakeLists.txt": "87a08828f55f3ac42f56248aa4887069a2ae1dabeed756c378242bc32c212e72",
+    "packed_projection_smoke.c": "fd19e824069d597f22204c4e9a2e225be895912da38486245c673f04e595daf2"
+  }
+}

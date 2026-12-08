@@ -1,0 +1,229 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import st.core;
+import st.numeric;
+import st.cuda_matrix;
+
+#define SEQUENCE_PARAMETERS \
+    StructuredBuffer<float> a,StructuredBuffer<float> b,StructuredBuffer<float> c,StructuredBuffer<float> d, \
+    RWStructuredBuffer<float> y,uniform uint count,uniform uint p0,uniform uint p1,uniform uint p2, \
+    uniform uint p3,uniform uint p4,uniform uint p5,uniform uint p6,uniform uint p7,uniform float epsilon
+
+uint roundedHalfBits(float value) {
+#if defined(BASICX_SPX_CUDA_HALF_RNE) && BASICX_SPX_CUDA_HALF_RNE
+    return f32tof16(value);
+#else
+    // Make the storage rounding explicit on portable backends. Legacy
+    // DXIL conversion can truncate values on the same physical GPU.
+    uint bits=asuint(value),sign=(bits>>16u)&0x8000u;
+    uint magnitude=bits&0x7fffffffu,exponent=magnitude>>23u;
+    if(exponent==255u)
+        return sign|0x7c00u|(magnitude>0x7f800000u ? ((magnitude>>13u)&0x3ffu)|0x200u : 0u);
+    if(magnitude>=0x38800000u) {
+        uint biased=magnitude-0x38000000u;
+        return sign|min(0x7c00u,(biased+0xfffu+((biased>>13u)&1u))>>13u);
+    }
+    if(exponent<102u)return sign;
+    uint shift=126u-exponent,significand=0x800000u|(magnitude&0x7fffffu);
+    uint low=significand>>shift,midpoint=1u<<(shift-1u);
+    uint discarded=significand&((1u<<shift)-1u);
+    return sign|(low+uint(discarded>midpoint || (discarded==midpoint && (low&1u)!=0u)));
+#endif
+}
+
+uint compute16Bits(float value,bool bfloat) {
+    if(!bfloat)return roundedHalfBits(value);
+    uint bits=asuint(value);
+    if((bits&0x7fffffffu)>0x7f800000u)return (bits>>16)|0x40u;
+    return (bits+0x7fffu+((bits>>16)&1u))>>16;
+}
+
+float pairCompute16(float low,float high,bool bfloat) {
+    return asfloat(compute16Bits(low,bfloat)|(compute16Bits(high,bfloat)<<16));
+}
+
+float decodeFiniteE4M3(uint code) {
+    uint exponent=(code>>3)&15,mantissa=code&7;
+    float magnitude=exponent==0 ? float(mantissa)*0.001953125f :
+        asfloat(((exponent+120u)<<23)|(mantissa<<20));
+    return (code&128)==0 ? magnitude : -magnitude;
+}
+
+uint signedThreeBitWord(uint bits) {
+    const uint bytes=(bits&7u)|((bits&56u)<<5u)|((bits&448u)<<10u)|((bits&3584u)<<15u);
+    return bytes|((bytes&0x04040404u)*62u);
+}
+
+uint signedCodeWeight(uint code,uint table,uint stride,uint sign) {
+    const int magnitude=int((table>>((code&(sign-1u))*stride))&((1u<<stride)-1u));
+    return uint((code&sign)!=0u ? -magnitude : magnitude)&255u;
+}
+
+uint codeWeightWord(uint bits,uint codeBits,uint table,uint stride,uint sign) {
+    return signedCodeWeight(bits,table,stride,sign)|
+           (signedCodeWeight(bits>>codeBits,table,stride,sign)<<8u)|
+           (signedCodeWeight(bits>>(2u*codeBits),table,stride,sign)<<16u)|
+           (signedCodeWeight(bits>>(3u*codeBits),table,stride,sign)<<24u);
+}
+
+uint tiledW3Scales(StructuredBuffer<float> scales,uint row,uint width,uint group) {
+    return asuint(scales[(((row/8u)*(width/128u)+group)*8u)+row%8u]);
+}
+
+uint2 mxfp4PackedLanePair(StructuredBuffer<float> codes,uint column,uint width,uint start,uint quad) {
+    const uint tile=(column/8u)*(width/64u)+start/64u;
+    const uint lane=(column%8u)*4u+quad;
+    // Two adjacent lanes share three words. Each lane loads its complete MMA B fragment with two reads.
+    const uint pair=tile*48u+(lane/2u)*3u;
+    const bool odd=(lane&1u)!=0u;
+    const uint middle=asuint(codes[pair+1u]),edge=asuint(codes[pair+(odd ? 2u : 0u)]);
+    const uint low=odd ? (middle>>16u)|(edge<<16u) : edge;
+    const uint high=odd ? edge>>8u : (edge>>24u)|(middle<<8u);
+    return uint2(low,high)&0x00ffffffu;
+}
+
+void storeMmqK32(RWStructuredBuffer<float> y,float4 value,uint row,uint col,uint rows,uint cols) {
+    if(row<rows&&col<cols)y[row*cols+col]=value.x;
+    if(row<rows&&col+1u<cols)y[row*cols+col+1u]=value.y;
+    if(row+8u<rows&&col<cols)y[(row+8u)*cols+col]=value.z;
+    if(row+8u<rows&&col+1u<cols)y[(row+8u)*cols+col+1u]=value.w;
+}
+
+// Share intact packed words across four waves. The only decoded weight values
+// are the signed byte fragments fed to the integer Tensor Core instruction.
+groupshared uint packedIntegerWords[32u*4u];
+groupshared float2 packedIntegerScales[32u];
+groupshared uint packedIntegerColumns[32u];
+
+uint packedIntegerFragment(uint column,uint feature,uint codec,bool lanePacked) {
+    if(codec==2u) {
+        const uint word=packedIntegerWords[column*4u+feature/8u];
+        return codeWeightWord(word>>((feature%8u)*4u),4u,0xc8643210u,4u,8u);
+    }
+    if(lanePacked) {
+        const uint octet=packedIntegerWords[column*4u+feature/8u];
+        return codeWeightWord(octet>>((feature%8u)*3u),3u,0x4210u,4u,4u);
+    }
+    const uint bit=feature*3u,shift=bit%32u,word=column*3u+bit/32u;
+    uint codes=packedIntegerWords[word]>>shift;
+    if(shift>20u)codes|=packedIntegerWords[word+1u]<<(32u-shift);
+    if(codec==1u)return signedThreeBitWord(codes);
+    if(codec==3u)return codeWeightWord(codes,3u,0x7f4f2d0fu,8u,4u);
+    return codeWeightWord(codes,3u,0x4210u,4u,4u);
+}
+
+float2 packedIntegerScale(uint raw,uint group,uint block,uint codec,float outer) {
+    if(codec==1u||codec==3u) {
+        const float scale=f16tof32(raw>>((group%2u)*16u));
+        return (codec==3u?scale*(1.0f/127.0f):scale).xx;
+    }
+    const uint meta=raw>>((group%4u)*8u);
+    if(block==16u)return 0.5f*outer*float2(decodeFiniteE4M3(meta&255u),decodeFiniteE4M3((meta>>8u)&255u));
+    const float scale=asfloat((meta&255u)<<23u);
+    return (codec==2u?0.5f*scale:scale).xx;
+}
+
+void packedIntegerMma(SEQUENCE_PARAMETERS,uint3 local,uint3 group,uint tiles,uint codec) {
+    const uint lane=local.x%32u,quad=lane%4u,warp=local.x/32u;
+    const uint columns=tiles*8u,outputColumns=p6==0u?p1:p6;
+    const uint columnTiles=(outputColumns+columns-1u)/columns;
+    const uint firstColumn=(group.x%columnTiles)*columns;
+    const uint row=(group.x/columnTiles)*64u+warp*16u+lane/4u;
+    const bool lanePacked=p4==1u;
+    const bool splitScale=codec==2u&&p3==16u;
+    const uint parts=lanePacked||codec==2u?4u:3u;
+    const uint scalesPerWord=(codec==1u||codec==3u)?2u:4u;
+    const uint scaleSpan=scalesPerWord*p3,scalePitch=(p2+scaleSpan-1u)/scaleSpan;
+    const uint blocks=(p2+31u)/32u,pitch=blocks*9u;
+    const uint wordPitch=codec==2u?(p2+7u)/8u:blocks*parts;
+    if(p6!=0u) {
+        if(local.x<columns) {
+            const uint column=firstColumn+local.x;
+            packedIntegerColumns[local.x]=column<outputColumns?asuint(d[column]):p1;
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    float4 sums[4];
+    [unroll] for(uint tile=0u;tile<4u;++tile)sums[tile]=0.0f;
+    for(uint k=0u;k<blocks;++k) {
+        if(local.x<columns*parts) {
+            const uint slot=local.x/parts,part=local.x%parts;
+            const uint column=p6==0u?firstColumn+slot:packedIntegerColumns[slot];
+            uint value=0u;
+            if(column<p1) {
+                if(lanePacked) {
+                    const uint2 pair=mxfp4PackedLanePair(b,column,p2,k*32u,part);
+                    value=(k%2u)==0u?pair.x:pair.y;
+                } else {
+                    const uint word=k*parts+part;
+                    if(word<wordPitch)value=asuint(b[column*wordPitch+word]);
+                }
+            }
+            packedIntegerWords[local.x]=value;
+        }
+        if(local.x<columns) {
+            const uint column=p6==0u?firstColumn+local.x:packedIntegerColumns[local.x];
+            const uint group=k*32u/p3;
+            const uint scale=column<p1 ? (lanePacked?tiledW3Scales(c,column,p2,group/4u):
+                                                     asuint(c[column*scalePitch+group/scalesPerWord])) : 0u;
+            packedIntegerScales[local.x]=packedIntegerScale(scale,group,p3,codec,epsilon);
+        }
+        GroupMemoryBarrierWithGroupSync();
+        const bool top=row<p0,bottom=row+8u<p0;
+        const uint start=row*pitch+k*9u,next=start+8u*pitch,word=1u+quad;
+        const uint4 activation=uint4(top ? asuint(a[start+word]) : 0u,
+                                     bottom ? asuint(a[next+word]) : 0u,
+                                     top ? asuint(a[start+word+4u]) : 0u,
+                                     bottom ? asuint(a[next+word+4u]) : 0u);
+        const float a0=top?a[start]:0.0f,a1=bottom?a[next]:0.0f;
+        for(uint tile=0u;tile<tiles;++tile) {
+            const uint column=tile*8u+lane/4u;
+            const uint2 weights=uint2(packedIntegerFragment(column,quad*4u,codec,lanePacked),
+                                      packedIntegerFragment(column,16u+quad*4u,codec,lanePacked));
+            const uint pair=tile*8u+quad*2u;
+            const float2 s0=packedIntegerScales[pair],s1=packedIntegerScales[pair+1u];
+            float4 scaled;
+            if(splitScale) {
+                const int4 low=st::cuda_matrix::s8_m16n8k16(activation.xy,weights.x,int4(0));
+                const int4 high=st::cuda_matrix::s8_m16n8k16(activation.zw,weights.y,int4(0));
+                scaled=float4(low)*float4(s0.x,s1.x,s0.x,s1.x)+float4(high)*float4(s0.y,s1.y,s0.y,s1.y);
+            } else {
+                const int4 dot=st::cuda_matrix::s8_m16n8k32(activation,weights,int4(0));
+                scaled=float4(dot)*float4(s0.x,s1.x,s0.x,s1.x);
+            }
+            sums[tile]+=scaled*float4(a0,a0,a1,a1);
+        }
+        GroupMemoryBarrierWithGroupSync();
+    }
+    for(uint tile=0u;tile<tiles;++tile) {
+        const uint slot=tile*8u+quad*2u,column=firstColumn+slot;
+        float4 result=sums[tile];
+        if(p6!=0u) {
+            if(packedIntegerColumns[slot]>=p1)result.xz=asfloat(0xff800000u).xx;
+            if(packedIntegerColumns[slot+1u]>=p1)result.yw=asfloat(0xff800000u).xx;
+        }
+        if(p5==0u) {
+            storeMmqK32(y,result,row,column,p0,outputColumns);
+        } else if(column<outputColumns) {
+            if(row<p0)y[(row*outputColumns+column)/2u]=pairCompute16(result.x,result.y,true);
+            if(row+8u<p0)y[((row+8u)*outputColumns+column)/2u]=pairCompute16(result.z,result.w,true);
+        }
+    }
+}
+
+#define DEFINE_PACKED_INTEGER_MMA(entry,tiles,codec) \
+[shader("compute")][numthreads(128,1,1)] \
+void entry(SEQUENCE_PARAMETERS,uint3 local:SV_GroupThreadID,uint3 group:SV_GroupID) { \
+    packedIntegerMma(a,b,c,d,y,count,p0,p1,p2,p3,p4,p5,p6,p7,epsilon,local,group,tiles,codec); \
+}
+DEFINE_PACKED_INTEGER_MMA(core_int3_linear_mmq_i8,4u,1u)
+DEFINE_PACKED_INTEGER_MMA(core_int3_linear_mmq_i8_tile16,2u,1u)
+DEFINE_PACKED_INTEGER_MMA(core_scaled_fp4_linear_mmq_i8,4u,2u)
+DEFINE_PACKED_INTEGER_MMA(core_scaled_fp4_linear_mmq_i8_tile16,2u,2u)
+DEFINE_PACKED_INTEGER_MMA(core_nf3_linear_mmq_i8,4u,3u)
+DEFINE_PACKED_INTEGER_MMA(core_nf3_linear_mmq_i8_tile16,2u,3u)
+DEFINE_PACKED_INTEGER_MMA(core_mxfp4_w3_linear_mmq_i8,4u,4u)
+DEFINE_PACKED_INTEGER_MMA(core_mxfp4_w3_linear_mmq_i8_tile16,2u,4u)
+DEFINE_PACKED_INTEGER_MMA(core_mxfp4_w3_linear_mmq_i8_indexed,4u,4u)
+DEFINE_PACKED_INTEGER_MMA(core_mxfp4_w3_linear_mmq_i8_indexed_tile16,2u,4u)
+#undef DEFINE_PACKED_INTEGER_MMA
