@@ -17,9 +17,22 @@ Use a recent NVIDIA driver with CUDA 13.1 support. The preview was tested on Win
 
 To prepare an offline installation, extract the portable ZIP and the [GPU runtime ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/v0.1.0/Lumine2-SPX-Edition-v0.1.0-Windows-GPU-Runtime.zip) into the same parent folder. Extract the model ZIP so that `Assets/Model/spx-weights.json` is present. Extract the complete Windows CPython 3.13 Triton wheel into `Runtime/Packages/`, including its metadata directory. [Pinned Triton wheel](https://pypi.org/project/triton-windows/3.5.1.post22/#files)
 
+## Quantization quality
+
+SPX MP 3.5a is the mixed-precision preset demonstrated in this Technical Preview, not a required format for future SPX models.
+
+Our [8 December 2026 quality review](QUANTIZATION-QUALITY.md) separates sampled weight/projection error from differences in actual inference paths:
+
+| Fixed-text probe | Original BF16 reference | MP 3.5a / BasicX |
+| --- | ---: | ---: |
+| WikiText-103 perplexity (256 passages, 9,859 target tokens) | 44.63 | 56.69 |
+| MMLU-Pro direct-answer choices (224 questions) | 48/224 (21.43%) | 54/224 (24.11%) |
+
+**Numerical precision error is not model capability loss.** The perplexity increase is not an accuracy-loss percentage, and the small MMLU-Pro difference is not statistically significant. Both tests use fixed targets, not free generation; the BF16 reference is not stock SASH. See the [detailed results and limitations](QUANTIZATION-QUALITY.md) for the independent CPU FP32 weight/projection sample, methodology, and outstanding visual/gameplay tests.
+
 ## Preview limits
 
-Latency depends on the scene, output length, and other GPU work. The desktop observes a 360p frame and retains a 128K context capacity. Long-history lookup is selective in the desktop profile. The optional local HTTP service can use full retained-history attention. Sustained complex quests and consistent sub-500 ms 720p replay remain open. Quantization and the execution stack can affect how the model interprets a scene.
+Latency depends on the scene, output length, and other GPU work. The v0.1.2 desktop profile uses approximately 360p visual observations and retains a 128K context capacity; the desktop settings do not expose a 720p selector. Long-history lookup is selective in the desktop profile. The optional local HTTP service accepts caller-supplied images and can use full retained-history attention. See [Inference SDK](INFERENCE-SDK.md) for integration with the official Lumine Client. Sustained complex quests and consistent sub-500 ms 720p replay remain open. Quantization and the execution stack can affect how the model interprets a scene. The desktop preview has primarily been adapted and tested with Genshin Impact; other games may need game-specific prompts and additional validation. For a problem report, include the release version, GPU, game and resolution, task prompt, and a screenshot of the observed output in [GitHub Issues](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/issues). Remove any private information from logs and screenshots.
 
 ## Source and SDK
 
@@ -30,6 +43,8 @@ The closed-source SDK binaries in the Technical Preview are free to use, evaluat
 ## 中文
 
 下载 Windows 便携包后整包解压，双击程序，选择游戏窗口，在左下角发送任务。首个任务会自动下载并校验 **SPX MP 3.5a** 模型，下载中断后可续传。`F10` 暂停或恢复，`Ctrl+Shift+Enter` 聚焦输入框。当前仍是预览版，复杂任务和 720p 固定整图的稳定 500 ms 仍待验收。
+
+量化质量复核已公布：[详细评测与局限](QUANTIZATION-QUALITY.md)。数值精度误差不等于模型能力误差；固定续写困惑度与实际自由生成、视觉识别、游戏完成率应分别验证。当前桌面版以约 360p 观测为主，尚未提供 720p 切换，其他游戏兼容性仍待验证。
 
 ### Standalone community components
 
