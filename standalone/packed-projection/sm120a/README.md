@@ -75,3 +75,20 @@ positions from text, the MP 3.5a tokenizer, and the even pre-merge patch grid.
 It returns the image embedding slice and the first generation position, rejects
 embedded control tokens, and checks that the input and output reserve fit the
 token budget. It does not preprocess pixels, manage history, or run inference.
+
+## Compare end-to-end receipts
+
+Run the installed SDK and the independently installed candidate against the
+same fixed, hashed input payloads. Record end-to-end wall time for one or more
+cold requests and repeated warm requests, from submission to complete result.
+
+    python compare_e2e.py sdk-receipt.json standalone-receipt.json --max-warm-ratio RATIO
+
+Use a reviewed ratio, not one derived after seeing the measurements. The receipt
+schema is stellaria.spx-community-e2e.v1, with runner (sdk or standalone),
+build_sha256, model_sha256, device, and samples. Each sample records
+request_sha256, generated_tokens, wall_ms, cold, ok, and complete. The tool
+rejects mismatched request sets, weights, device, unequal generated token counts,
+and failed or incomplete runs. It compares both warm median and maximum per
+request; cold timing is reported separately. It cannot prove independence,
+legal provenance, or verify that the recorded measurements are genuine.
