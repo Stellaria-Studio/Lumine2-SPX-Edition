@@ -46,3 +46,23 @@ neither those flags alone nor a manifest target string are accepted. Tests
 compile tiny original synthetic PTX with `ptxas` on the CPU to verify that
 generic SM120 and a module with an extra launch entry are both rejected.
 No GPU work is performed during these tests.
+
+## Load MP 3.5a weights without the SDK
+
+Obtain the separately distributed MP 3.5a archive from the model repository:
+https://huggingface.co/Aethra2007/Lumine2-SPX-Edition. Check the archive against
+the trusted release digest before extracting it. Point the loader at the directory
+containing `spx-weights.json`. Supply the manifest digest from the release you
+trust (or from the already verified archive). A local self-pin is not authentication.
+
+```sh
+python weights.py PATH_TO_UNPACKED_MODEL --manifest-sha256 TRUSTED_MANIFEST_SHA256 --verify-all
+python weights.py PATH_TO_UNPACKED_MODEL --manifest-sha256 TRUSTED_MANIFEST_SHA256 --tensor model.language_model.embed_tokens.weight
+```
+
+`Weights(directory, manifest_sha256).read(name)` returns metadata and named
+read-only views of the original little-endian BF16 or packed bytes. It verifies the
+shard before returning data, does not dequantize it, and has no SDK, network or
+GPU dependency. `--verify-all` streams the files without materializing the packed
+weights. The loader is not an archive downloader, GPU inference runner, or claim
+of performance parity.
