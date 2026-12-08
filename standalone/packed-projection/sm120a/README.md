@@ -67,3 +67,11 @@ shard before returning data, does not dequantize it, and has no SDK, network or
 GPU dependency. `--verify-all` streams the files without materializing the packed
 weights. The loader is not an archive downloader, GPU inference runner, or claim
 of performance parity.
+
+## Construct frame inputs
+
+The frame_input module produces one frame's token stream and three-axis
+positions from text, the MP 3.5a tokenizer, and the even pre-merge patch grid.
+It returns the image embedding slice and the first generation position, rejects
+embedded control tokens, and checks that the input and output reserve fit the
+token budget. It does not preprocess pixels, manage history, or run inference.
