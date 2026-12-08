@@ -25,3 +25,7 @@ The component source is available under AGPL-3.0-or-later. The repository's SCL-
 For downstream integration, use the [SM89 community projection preview](community/README.md).
 It includes a caller-owned CUDA Driver wrapper and deterministic source pack
 builder with a file allowlist. It does not add a BasicX Runtime dependency.
+
+MP 3.5a is the mixed-precision preset used for this Lumine 2 technical
+preview. It is not a required model format or a promise that future SPX
+models will use the same precision mix.

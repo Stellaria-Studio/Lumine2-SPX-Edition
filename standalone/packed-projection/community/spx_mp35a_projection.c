@@ -30,15 +30,10 @@ static int overlaps(View a, View b) {
            b.pointer < a.pointer + a.elements * 4;
 }
 
-CUresult spx_mp35a_launch(CUmodule module, CUstream stream,
-    spx_mp35a_projection_kind kind, uint32_t rows, uint32_t columns,
-    uint32_t width, uint32_t scale_block, float weight_multiplier,
-    spx_mp35a_buffer activation, spx_mp35a_buffer weights,
-    spx_mp35a_buffer scales, spx_mp35a_buffer output) {
-    if (!module || !rows || !columns || !width ||
-        !isfinite(weight_multiplier) || weight_multiplier <= 0)
-        return CUDA_ERROR_INVALID_VALUE;
-
+static CUresult describe(spx_mp35a_projection_kind kind,
+    uint32_t rows, uint32_t columns, uint32_t width, uint32_t scale_block,
+    spx_mp35a_requirements *out, const char **entry_out, uint32_t *grid_out) {
+    if (!out || !rows || !columns || !width) return CUDA_ERROR_INVALID_VALUE;
     const char *entry;
     uint32_t tile;
     uint64_t weight_pitch;
@@ -68,20 +63,48 @@ CUresult spx_mp35a_launch(CUmodule module, CUstream stream,
         grid > INT32_MAX)
         return CUDA_ERROR_INVALID_VALUE;
 
+    spx_mp35a_requirements sizes = {rows * activation_pitch, columns * weight_pitch,
+                                     columns * scale_pitch, n};
+    if (sizes.activation_words > UINT32_MAX || sizes.weight_words > UINT32_MAX ||
+        sizes.scale_words > UINT32_MAX || sizes.output_words > UINT32_MAX)
+        return CUDA_ERROR_INVALID_VALUE;
+    *out = sizes;
+    if (entry_out) *entry_out = entry;
+    if (grid_out) *grid_out = (uint32_t)grid;
+    return CUDA_SUCCESS;
+}
+
+CUresult spx_mp35a_required_words(spx_mp35a_projection_kind kind,
+    uint32_t rows, uint32_t columns, uint32_t width, uint32_t scale_block,
+    spx_mp35a_requirements *out) {
+    return describe(kind, rows, columns, width, scale_block, out, NULL, NULL);
+}
+
+CUresult spx_mp35a_launch(CUmodule module, CUstream stream,
+    spx_mp35a_projection_kind kind, uint32_t rows, uint32_t columns,
+    uint32_t width, uint32_t scale_block, float weight_multiplier,
+    spx_mp35a_buffer activation, spx_mp35a_buffer weights,
+    spx_mp35a_buffer scales, spx_mp35a_buffer output) {
+    if (!module || !isfinite(weight_multiplier) || weight_multiplier <= 0)
+        return CUDA_ERROR_INVALID_VALUE;
+    spx_mp35a_requirements sizes;
+    const char *entry;
+    uint32_t grid;
+    CUresult status = describe(kind, rows, columns, width, scale_block, &sizes, &entry, &grid);
+    if (status != CUDA_SUCCESS) return status;
     View a, w, s, y, unused = {0, 0};
-    if (!bind(activation, rows * activation_pitch, &a) ||
-        !bind(weights, columns * weight_pitch, &w) ||
-        !bind(scales, columns * scale_pitch, &s) ||
-        !bind(output, n, &y) || overlaps(a, y) || overlaps(w, y) || overlaps(s, y))
+    if (!bind(activation, sizes.activation_words, &a) ||
+        !bind(weights, sizes.weight_words, &w) ||
+        !bind(scales, sizes.scale_words, &s) ||
+        !bind(output, sizes.output_words, &y) || overlaps(a, y) || overlaps(w, y) || overlaps(s, y))
         return CUDA_ERROR_INVALID_VALUE;
 
     CUfunction kernel;
-    CUresult status = cuModuleGetFunction(&kernel, module, entry);
+    status = cuModuleGetFunction(&kernel, module, entry);
     if (status != CUDA_SUCCESS) return status;
-    uint32_t count = (uint32_t)n, zero = 0;
+    uint32_t count = (uint32_t)sizes.output_words, zero = 0;
     void *params[] = {&a, &w, &s, &unused, &y, &count, &rows, &columns,
                       &width, &scale_block, &zero, &zero, &zero, &zero,
                       &weight_multiplier};
-    return cuLaunchKernel(kernel, (unsigned)grid, 1, 1, 128, 1, 1, 0,
-                          stream, params, NULL);
+    return cuLaunchKernel(kernel, grid, 1, 1, 128, 1, 1, 0, stream, params, NULL);
 }

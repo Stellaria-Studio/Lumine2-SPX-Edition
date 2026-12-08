@@ -40,6 +40,18 @@ CUresult cuLaunchKernel(CUfunction f, unsigned gx, unsigned gy, unsigned gz,
 }
 
 int main(void) {
+    spx_mp35a_requirements sizes;
+    assert(spx_mp35a_required_words(SPX_MP35A_W3, 65, 33, 64, 32, &sizes) == CUDA_SUCCESS);
+    assert(sizes.activation_words == 1170 && sizes.weight_words == 198 &&
+           sizes.scale_words == 33 && sizes.output_words == 2145);
+    assert(spx_mp35a_required_words(SPX_MP35A_FP4, 65, 33, 48, 16, &sizes) == CUDA_SUCCESS);
+    assert(sizes.activation_words == 1170 && sizes.weight_words == 198 &&
+           sizes.scale_words == 33 && sizes.output_words == 2145);
+    assert(spx_mp35a_required_words(SPX_MP35A_FP4, 0, 33, 48, 16, &sizes) == CUDA_ERROR_INVALID_VALUE);
+    assert(spx_mp35a_required_words(SPX_MP35A_W3, 65, 33, 48, 32, &sizes) == CUDA_ERROR_INVALID_VALUE);
+    assert(spx_mp35a_required_words(SPX_MP35A_W3, UINT32_MAX, UINT32_MAX, 64, 32, &sizes) == CUDA_ERROR_INVALID_VALUE);
+    assert(spx_mp35a_required_words(SPX_MP35A_W3, 65, 33, 64, 32, NULL) == CUDA_ERROR_INVALID_VALUE);
+    assert(launches == 0 && lookups == 0);
     int m, s;
     expected_stream = &s;
     spx_mp35a_buffer a = {0x10000, 1170}, w = {0x20000, 198};

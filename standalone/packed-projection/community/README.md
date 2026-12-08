@@ -21,6 +21,9 @@ cmake --build build/community
 
 The command verifies the pack's byte identities, not authorship or licensing.
 Obtain the archive from a trusted release and compare its published SHA-256.
+Check an archive before extracting it with
+`python3 community_pack.py verify --archive /path/to/spx-mp35a-sm89-community.zip`.
+The verifier rejects duplicate, unexpected, or non-regular members.
 A packager can reproduce the archive with
 `python3 community_pack.py build /path/to/spx-mp35a-sm89-community.zip`.
 CUDA Driver headers/libraries are needed to build the wrapper. Local host-only
@@ -34,7 +37,10 @@ Running the sealed PTX does not require the StSL compiler.
 
 1. Use a current CUDA context on an SM89 device. Load the selected sealed
    `operator.ptx` into a `CUmodule` yourself.
-2. Allocate the packed inputs and dense output in that context, and call
+2. Call `spx_mp35a_required_words` to obtain the exact input/output buffer
+   sizes for the shape, then allocate those buffers in the chosen context. The
+   query does not touch CUDA and is checked against the same rules as launch.
+   Call
    `spx_mp35a_launch` from
    [spx_mp35a_projection.h](spx_mp35a_projection.h). It checks the supported
    domain, prepares the reflected launch parameters and enqueues the

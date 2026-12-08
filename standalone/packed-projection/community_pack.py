@@ -42,9 +42,13 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def checked_members(root):
-    contents = {p: read(root, p) for p in sorted(FILES)}
-    manifest_bytes = read(root, MANIFEST)
+def checked_members(root=None, archive=None):
+    if archive is None:
+        contents = {p: read(root, p) for p in sorted(FILES)}
+        manifest_bytes = read(root, MANIFEST)
+    else:
+        contents = dict(archive)
+        manifest_bytes = contents.pop(MANIFEST)
     manifest = json.loads(manifest_bytes)
     if (manifest.get("schema") != SCHEMA or manifest.get("architectures") != ["cuda.sm89"]
             or manifest.get("requires_basicx_runtime") is not False
@@ -67,15 +71,32 @@ def checked_members(root):
     return {**contents, MANIFEST: manifest_bytes}
 
 
+def read_archive(path):
+    """Verify a ZIP without extracting it or following archived paths."""
+    with zipfile.ZipFile(path, "r") as archive:
+        expected = FILES | {MANIFEST}
+        entries = archive.infolist()
+        if len(entries) != len(expected) or {item.filename for item in entries} != expected:
+            raise ValueError("archive members must match the allowlist without duplicates")
+        for item in entries:
+            mode = (item.external_attr >> 16) & 0o170000
+            if (item.is_dir() or mode not in (0, 0o100000) or item.flag_bits & 1
+                    or item.compress_type != zipfile.ZIP_STORED or item.file_size > 16 * 1024 * 1024):
+                raise ValueError(f"invalid archive member: {item.filename}")
+        return {item.filename: archive.read(item) for item in entries}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("verify", help="verify exact hashes and sealed component identities")
+    verify = sub.add_parser("verify", help="verify exact hashes and sealed component identities")
+    verify.add_argument("--archive", type=Path, help="check the distributed ZIP without extraction")
     pack = sub.add_parser("build", help="write a deterministic allowlisted ZIP")
     pack.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
-        files = checked_members(ROOT)
+        files = checked_members(ROOT,read_archive(args.archive)) if (
+            args.cmd == "verify" and args.archive is not None) else checked_members(ROOT)
         if args.cmd == "verify":
             print(f"Verified {len(files)} files; two sealed SM89 projections.")
             return
@@ -87,7 +108,7 @@ def main():
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, data)
         print(f"{digest(args.output.read_bytes())}  {args.output}")
-    except (OSError, ValueError, TypeError, KeyError) as e:
+    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile) as e:
         parser.exit(1, f"{e}\n")
 
 
