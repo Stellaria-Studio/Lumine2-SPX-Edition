@@ -11,6 +11,8 @@ class LiveSettings:
     top_p: float
     deadline_ms: float
     thinking_ms: float
+    observation_height: int = 0
+    capture_cursor: bool = True
 
     fields = (('temperature','采样温度'),('top_p','Top-p'),('deadline_ms','动作时限（ms）'),
               ('thinking_ms','思考预算（ms）'))
@@ -19,6 +21,10 @@ class LiveSettings:
         if (not isfinite(self.temperature) or self.temperature<=0. or not 0.<self.top_p<=1. or
                 not 0.<self.deadline_ms<=20000. or not 0.<=self.thinking_ms<=5000.):
             raise ValueError('温度 > 0，Top-p > 0 且 ≤ 1，动作时限至多 20000 ms，思考预算 0–5000 ms')
+        if type(self.observation_height) is not int or self.observation_height not in (0,360,720):
+            raise ValueError('观察分辨率必须为 360p、720p 或发布默认值')
+        if type(self.capture_cursor) is not bool:
+            raise ValueError('光标捕获必须为布尔值')
 
 
 class LiveSettingsChannel:

@@ -10,7 +10,8 @@ THINKING_IDLE, THINKING_STREAMING, THINKING_COMPLETE, THINKING_DISCARDED = range
 
 class Options(C.Structure):
     _fields_ = [('size', C.c_uint32), ('temperature', C.c_float), ('top_p', C.c_float),
-                ('deadline_ms', C.c_float), ('thinking_ms', C.c_float)]
+                ('deadline_ms', C.c_float), ('thinking_ms', C.c_float),
+                ('observation_height', C.c_uint32), ('capture_cursor', C.c_uint32)]
 
 
 class Snapshot(C.Structure):

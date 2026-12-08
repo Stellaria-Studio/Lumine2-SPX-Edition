@@ -8,7 +8,7 @@ The quantized weights, license and model card are on [Hugging Face](https://hugg
 
 ## Quick start
 
-1. Get the Windows x64 portable ZIP from the [Technical Preview release](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/v0.1.2) and extract the entire folder to a writable location.
+1. Get the Windows x64 portable ZIP from the [Technical Preview releases](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) and extract the entire folder to a writable location.
 2. Open **Lumine 2 SPX Edition.exe**, choose an open window, and click **Capture selected window** (捕获所选窗口).
 3. Send a task from the bottom-left overlay. The first task downloads and verifies the model (4.22 GB), the GPU runtime bundle (1.24 GB) and the pinned Triton wheel. A later session resumes an interrupted download.
 4. Press **F10** to pause or resume. **Ctrl+Shift+Enter** focuses the prompt box. Send another prompt to update the current task.
@@ -32,7 +32,9 @@ Our [8 December 2026 quality review](QUANTIZATION-QUALITY.md) separates sampled 
 
 ## Preview limits
 
-Latency depends on the scene, output length, and other GPU work. The v0.1.2 desktop profile uses approximately 360p visual observations and retains a 128K context capacity; the desktop settings do not expose a 720p selector. Long-history lookup is selective in the desktop profile. The optional local HTTP service accepts caller-supplied images and can use full retained-history attention. See [Inference SDK](INFERENCE-SDK.md) for integration with the official Lumine Client. Sustained complex quests and consistent sub-500 ms 720p replay remain open. Quantization and the execution stack can affect how the model interprets a scene. The desktop preview has primarily been adapted and tested with Genshin Impact; other games may need game-specific prompts and additional validation. For a problem report, include the release version, GPU, game and resolution, task prompt, and a screenshot of the observed output in [GitHub Issues](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/issues). Remove any private information from logs and screenshots.
+The desktop settings let you choose 360p, 720p, or the release default, and include or hide the cursor. These settings apply when a new session starts. Window capture preserves the client area's aspect ratio. The model uses the installed game profile when it recognizes the executable and an exploration prompt otherwise.
+
+Latency depends on the scene, output length, history access, and concurrent GPU work. The desktop retains a 128K context capacity with selective history lookup. The optional local service also supports full retained-history attention. Sustained complex quests and the 150 ms same-GPU target are still under evaluation. Genshin Impact is the primary live reference. Unfamiliar games may benefit from game-specific prompts. For a problem report, include the release version, GPU, game and resolution, task prompt, and a screenshot with sensitive details removed. [Inference SDK](INFERENCE-SDK.md) · [GitHub Issues](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/issues)
 
 ## Source and SDK
 
@@ -44,7 +46,7 @@ The closed-source SDK binaries in the Technical Preview are free to use, evaluat
 
 下载 Windows 便携包后整包解压，双击程序，选择游戏窗口，在左下角发送任务。首个任务会自动下载并校验 **SPX MP 3.5a** 模型，下载中断后可续传。`F10` 暂停或恢复，`Ctrl+Shift+Enter` 聚焦输入框。当前仍是预览版，复杂任务和 720p 固定整图的稳定 500 ms 仍待验收。
 
-量化质量复核已公布：[详细评测与局限](QUANTIZATION-QUALITY.md)。数值精度误差不等于模型能力误差；固定续写困惑度与实际自由生成、视觉识别、游戏完成率应分别验证。当前桌面版以约 360p 观测为主，尚未提供 720p 切换，其他游戏兼容性仍待验证。
+桌面设置支持固定 360p、720p 和发布默认值，也可选择是否捕获光标。改动在重新捕获窗口时生效。量化评测分别报告固定续写、自由输出、视觉识别和任务结果。 [详细评测与局限](QUANTIZATION-QUALITY.md)
 
 ### Standalone community components
 

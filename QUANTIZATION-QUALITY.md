@@ -8,7 +8,7 @@ This page reports the measurements available for the released Lumine 2 SPX MP 3.
 
 **Numerical precision error is not the same as model capability loss.** Reconstruction or projection error measures differences in numerical representations. Logit divergence and negative log-likelihood (NLL) measure differences in model predictions under a specified input and execution path. Task accuracy, coherent free generation, visual recognition, and closed-loop gameplay must be measured separately. Neither a low numerical error nor a higher score on a small subset proves general capability preservation or improvement.
 
-The current review separates two experiments: (1) fixed text continuation and direct-answer scoring across two complete execution paths; (2) sampled weight reconstruction and projection on a common CPU FP32 reference path. It does not yet isolate the whole-model effect of weights from all inference-engine differences.
+The review covers fixed-text scoring, independent tensor reconstruction, and a small paired experiment that separates packed weights from the execution path. The paired experiment also records free generations and real gameplay screenshots.
 
 ## 1. Fixed-text evaluation
 
@@ -63,10 +63,24 @@ The unchanged BF16 visual patch projection is a zero-error control. The sampled 
 - The measurements are a Stellaria Technical Preview quality review, not an independent third-party certification. The report publishes the measured summary and sample-level tensor statistics, not the proprietary runtime or complete experimental harness.
 - A stock SASH versus BasicX free-generation comparison, long-history recall, visual task performance, and cross-game task completion are not established by this batch. The full 128K context capacity must not be conflated with the number of tokens actually attended to in an experiment. No general capability-retention percentage is claimed.
 
-## 4. Follow-up
+## 4. Matched weight and execution-path experiment
 
-Future validation will compare the original model and the mixed-precision candidate with matched screenshots, system prompts, history and output budgets, separate the effect of weight representation from execution behavior where possible, and evaluate natural-language coherence, repetition, visual facts, action validity and actual task completion. Real-activation sensitivity and selective precision recovery are useful next tests. These are planned investigations, not completed results.
+Six fixed cases covered English and Chinese instructions, a 10,346-token incident log, and real Cyberpunk 2077, World of Warcraft and Elden Ring frames. Each path used the same tokenizer, prompt and target. The frozen fixture SHA-256 is `e9129553374ff3b58ce1f0162e8c908bbd4e4261accf79d3698b3c670c9553a1`. Free generation used 18–32 tokens per case.
+
+| Path on 100 forced target tokens | NLL (nat/token) |
+| --- | ---: |
+| A · Original BF16 weights, dense CPU BF16 reference | 3.5224 |
+| D · MP 3.5a target weights, reconstructed once and run on the same dense CPU BF16 reference | 3.4234 |
+| F · MP 3.5a target weights, BasicX Native-First on RTX 5070 | 3.4727 |
+
+Top-1 agreement was 74% for A–D, 66% for D–F, and 62% for A–F. Mean directional KL was 0.520, 0.666, and 1.139 nat respectively. A–D isolates the target-weight representation in this reference. D–F also changes the execution backend and numerical path, including attention and state handling. These pairwise divergences do not add up to a capability score. On the three visual cases, reconstruction alone increased the forced NLL by 0.230 nat/token across 30 tokens.
+
+Restoring the first visual attention QKV projection alone to original BF16 in the dense reference changed the visual NLL from 4.9972 to 5.0253. Elden Ring improved on the fixed continuation, and the other two cases deteriorated. This limited intervention did not support changing the released precision preset. The high sampled projection error still warrants broader sensitivity tests using real visual inputs.
+
+Three paths produced different openings for the incident log. A identified the incident number, D mentioned an offline terminal, and F named an incorrect destination. None completed the requested answer in the allotted generation budget. The two screenshot action prompts did not complete their action protocol in any path within 32 tokens. The Cyberpunk frame elicited a motorcycle, bicycle, and generic two-wheeled-vehicle description in A, D, and F respectively. The sample is too small to infer an accuracy change or rank application capability.
+
+The separate four-task closed-loop substitute used model-generated actions in rendered interaction tasks. Neither the baseline nor the initial universal prompt completed a task. These are simulator outcomes and do not establish live gameplay success. Stock SASH, a matched Strict packed path, and semantic recall at 128K remain open comparisons. The released MP 3.5a weights are unchanged.
 
 ## 中文摘要
 
-本次复核区分了权重量化数值误差与实际推理路径差异。WikiText-103 固定续写困惑度由 44.63 升至 56.69（+27.0%）；MMLU-Pro 直接选项评分为 48/224 对 54/224，差异不显著。独立 CPU FP32 投影实验抽查 18 个张量，首层视觉 QKV 和输出头的相对投影误差分别为 29.92% 和 23.18%，但这些数值不是模型能力损失率。当前 480 条文本样本均未进行自由生成，也未覆盖视觉输入或实际游戏任务。长上下文自然语言和官方 SASH 实际对照仍待完成，不宣称已达到某个能力保留比例。
+WikiText-103 困惑度由 44.63 升至 56.69，MMLU-Pro 直接选项评分的变化未达统计显著。新增六个样例固定提示词和目标 Token，分别对照原始 BF16、还原后的 MP 3.5a BF16 执行，以及 RTX 5070 原生推理。量化和运行路径都改变了输出，10,346-token 长日志的自由输出出现实际召回偏差。首轮四种替代任务两组均未完成，仍需官方 SASH、128K 语义召回和实机闭环证据。现有结果无法估计整体能力保留率。

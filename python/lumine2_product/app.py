@@ -22,6 +22,7 @@ from .model_store import find_model
 
 TITLE = 'Lumine 2 SPX Edition'
 PROMPT, SETTINGS = 0x8001, 0x8002
+OBSERVATION_HEIGHTS = (0,360,720)
 TEXT, MUTED, MINT = (234,237,244),(157,166,184),(172,233,215)
 user32 = C.WinDLL('user32', use_last_error=True)
 user32.SetTimer.argtypes = (W.HWND,C.c_size_t,W.UINT,C.c_void_p)
@@ -128,7 +129,7 @@ class Desktop:
         hwnd = gui.CreateWindowEx(edge,kind,label,con.WS_CHILD|con.WS_VISIBLE|style,
                                    *position,parent,ident,self.instance,None)
         gui.SendMessage(hwnd,con.WM_SETFONT,font or self.font,True)
-        if kind in ('LISTBOX','EDIT'):
+        if kind in ('LISTBOX','EDIT','COMBOBOX'):
             uxtheme.SetWindowTheme(hwnd,'DarkMode_Explorer',None)
         return hwnd
 
@@ -251,7 +252,8 @@ class Desktop:
         return self.brushes['window']
 
     def apply_options(self, options):
-        packet = Options(C.sizeof(Options),options.temperature,options.top_p,options.deadline_ms,options.thinking_ms)
+        packet = Options(C.sizeof(Options),options.temperature,options.top_p,options.deadline_ms,options.thinking_ms,
+                         options.observation_height,options.capture_cursor)
         return self.sdk.bx_live_set_options(self.session,C.byref(packet))==0
 
     def attach(self):
@@ -438,7 +440,7 @@ class Desktop:
             except gui.error:
                 pass
             return
-        self.settings = self.add_window('Lumine2SPX.Settings',f'{TITLE} · 设置',self.settings_event,(444,369),
+        self.settings = self.add_window('Lumine2SPX.Settings',f'{TITLE} · 设置',self.settings_event,(470,484),
                                         secondary=True,register=not self.settings_registered)
         self.settings_registered = True
         self.control(self.settings,'STATIC','模型设置',(25,17,370,42),font=self.heading)
@@ -448,16 +450,28 @@ class Desktop:
             self.control(self.settings,'STATIC',label,(24,top+4,189,25))
             self.fields.append(self.control(self.settings,'EDIT',f'{getattr(self.options,key):g}',(219,top,149,27),
                                             style=con.WS_TABSTOP|con.ES_AUTOHSCROLL))
-        description = '应用后，从下一轮推理起生效。' if self.session and not self.terminal else '应用后，将用于下一次捕获。'
-        self.settings_info = self.control(self.settings,'STATIC',description,(24,241,384,28),font=self.caption)
-        self.control(self.settings,'BUTTON','关闭',(208,282,84,36),ident=con.IDCANCEL,style=con.WS_TABSTOP)
-        self.control(self.settings,'BUTTON','应用',(302,282,96,36),ident=con.IDOK,style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
+        self.resolution = self.settings_choice('观察分辨率',248,('发布默认','360p','720p'),
+                                               OBSERVATION_HEIGHTS.index(self.options.observation_height))
+        self.cursor = self.settings_choice('光标捕获',290,('隐藏','显示'),int(self.options.capture_cursor))
+        self.settings_info = self.control(self.settings,'STATIC','分辨率和光标设置在新会话启动时应用。',
+                                          (24,340,410,44),font=self.caption)
+        self.control(self.settings,'BUTTON','关闭',(230,392,84,36),ident=con.IDCANCEL,style=con.WS_TABSTOP)
+        self.control(self.settings,'BUTTON','应用',(326,392,96,36),ident=con.IDOK,style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
         gui.ShowWindow(self.settings,con.SW_SHOWNORMAL)
         try:
             gui.SetForegroundWindow(self.settings)
             gui.SetFocus(self.fields[0])
         except gui.error:
             pass
+
+    def settings_choice(self, label, top, choices, selected):
+        self.control(self.settings,'STATIC',label,(24,top+4,189,25))
+        field = self.control(self.settings,'COMBOBOX','',(219,top,149,118),
+                             style=con.CBS_DROPDOWNLIST|con.WS_TABSTOP|con.WS_VSCROLL)
+        for choice in choices:
+            gui.SendMessage(field,con.CB_ADDSTRING,0,choice)
+        gui.SendMessage(field,con.CB_SETCURSEL,selected,0)
+        return field
 
     def settings_event(self, hwnd, message, wp, lp):
         if message==con.WM_DRAWITEM:
@@ -466,14 +480,25 @@ class Desktop:
             return self.control_color(message,wp)
         if message==con.WM_COMMAND and wp&0xFFFF==con.IDOK:
             try:
-                candidate = LiveSettings(*(float(gui.GetWindowText(field)) for field in self.fields))
+                resolution = gui.SendMessage(self.resolution,con.CB_GETCURSEL,0,0)
+                cursor = gui.SendMessage(self.cursor,con.CB_GETCURSEL,0,0)
+                if resolution<0 or cursor<0:
+                    raise ValueError('Incomplete observation settings')
+                candidate = LiveSettings(*(float(gui.GetWindowText(field)) for field in self.fields),
+                                         OBSERVATION_HEIGHTS[resolution],bool(cursor))
             except ValueError:
                 gui.SetWindowText(self.settings_info,'请检查温度、Top-p 及毫秒预算的取值。')
                 return 0
             active = bool(self.session) and not self.terminal
             if not active or self.apply_options(candidate):
+                capture_changed = ((self.options.observation_height,self.options.capture_cursor)!=
+                                   (candidate.observation_height,candidate.capture_cursor))
                 self.options = candidate
-                gui.SetWindowText(self.settings_info,'已应用到当前会话。' if active else '已保存本次启动的默认模型设置。')
+                if active and capture_changed:
+                    message = '采样已更新。重新捕获后应用分辨率与光标设置。'
+                else:
+                    message = '已应用到当前会话。' if active else '已保存本次启动的默认模型设置。'
+                gui.SetWindowText(self.settings_info,message)
             else:
                 gui.SetWindowText(self.settings_info,'当前会话无法应用设置，请重新捕获。')
         elif message==con.WM_CLOSE or (message==con.WM_COMMAND and wp&0xFFFF==con.IDCANCEL):

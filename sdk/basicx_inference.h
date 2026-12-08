@@ -25,8 +25,12 @@ enum bx_inference_status {
 };
 
 enum bx_request_flags { BX_ACTION_ONLY = 1, BX_REASONING_CONTEXT = 2 };
-enum bx_capability_flags { BX_SUPPORTS_ACTION_ONLY = 1, BX_SUPPORTS_REASONING = 2, BX_SUPPORTS_SSE = 4 };
-enum bx_image_format { BX_PNG = 1, BX_JPEG = 2 };
+enum bx_capability_flags {
+    BX_SUPPORTS_ACTION_ONLY = 1, BX_SUPPORTS_REASONING = 2, BX_SUPPORTS_SSE = 4,
+    BX_SUPPORTS_RAW_FRAME = 8, BX_SUPPORTS_EXECUTION_FEEDBACK = 16
+};
+enum bx_image_format { BX_PNG = 1, BX_JPEG = 2, BX_RGB = 3, BX_RGBA = 4, BX_BGRA = 5 };
+enum bx_action_outcome { BX_EXECUTED = 1, BX_NO_PROGRESS = 2, BX_REJECTED = 3, BX_SKIPPED = 4 };
 
 typedef struct bx_engine_config {
     uint32_t size;
@@ -61,6 +65,16 @@ typedef struct bx_request {
     uint64_t observation_index;
 } bx_request;
 
+/* Like bx_request, with RGB/RGBA/BGRA rows. The last row includes padding.
+   request.image_bytes must equal height * stride. */
+typedef struct bx_frame_request {
+    uint32_t size;
+    uint32_t width;
+    uint32_t height;
+    uint32_t stride;
+    bx_request request;
+} bx_frame_request;
+
 typedef struct bx_completion {
     uint32_t size;
     uint32_t http_status;  /* Zero for transport failure. */
@@ -88,12 +102,16 @@ BX_INF_API int bx_engine_get_capabilities(bx_engine *engine, bx_capabilities *ca
 BX_INF_API void bx_engine_destroy(bx_engine *engine);
 BX_INF_API int bx_session_create(bx_engine *engine, const bx_session_config *config, bx_session **session);
 BX_INF_API int bx_session_submit(bx_session *session, const bx_request *request, uint64_t *request_id);
+BX_INF_API int bx_session_submit_frame(bx_session *session, const bx_frame_request *frame, uint64_t *request_id);
 /* A complete result can be read again until the next submit or reset.
    Output is UTF-8 JSON with response_bytes bytes; no trailing NUL is required. */
 BX_INF_API int bx_session_poll(bx_session *session, uint64_t request_id, bx_completion *completion,
                                char *response_utf8, uint32_t capacity);
 /* OK means cancellation was accepted before commit; read terminal state with poll. */
 BX_INF_API int bx_session_cancel(bx_session *session, uint64_t request_id);
+/* Report what happened to a completed action before replacing it with a new
+   submit or resetting. Repeating the same outcome is safe. */
+BX_INF_API int bx_session_report_action(bx_session *session, uint64_t request_id, uint32_t outcome);
 BX_INF_API int bx_session_reset(bx_session *session);
 BX_INF_API int bx_session_get_metrics(bx_session *session, bx_metrics *metrics);
 BX_INF_API void bx_session_destroy(bx_session *session);

@@ -43,6 +43,8 @@ typedef struct bx_live_options {
     float top_p;
     float action_deadline_ms;
     float thinking_budget_ms;
+    uint32_t observation_height; /* 0 uses the release profile; 360 and 720 are fixed. */
+    uint32_t capture_cursor;     /* 0 hides the cursor; 1 includes it. */
 } bx_live_options;
 
 typedef struct bx_live_snapshot {
@@ -73,6 +75,8 @@ BX_LIVE_API int bx_live_open(uintptr_t window, bx_live_session **session);
 BX_LIVE_API int bx_live_prompt(bx_live_session *session, const char *prompt, uint32_t bytes);
 /* Pause releases tracked controls. Resume waits for a fresh observation. */
 BX_LIVE_API int bx_live_set_enabled(bx_live_session *session, uint32_t enabled);
+/* Sampling and budgets apply at a turn boundary. Set capture options before
+   the initial prompt to use them for that session's observation graph. */
 BX_LIVE_API int bx_live_set_options(bx_live_session *session, const bx_live_options *options);
 BX_LIVE_API int bx_live_poll(bx_live_session *session, bx_live_snapshot *snapshot);
 /* Stops the private session and releases it. May wait for retirement. */
