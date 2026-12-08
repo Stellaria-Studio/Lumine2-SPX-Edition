@@ -52,6 +52,43 @@ The [SPX MP 3.5a community projection preview](standalone/packed-projection/comm
 lets other CUDA applications integrate two SM89 packed projections without the
 BasicX Runtime. It is not an MP 3.5a model runner and does not include SM120 kernels.
 
+### SM120a community transition kit
+
+BasicX is still in active development. To help more community developers
+support Lumine 2, we are open-sourcing the SM120a operator and kernel
+implementations, along with tools to verify, load, and migrate SPX MP 3.5a
+weights. The standalone path runs MP 3.5a without the BasicX Runtime. The
+[SM120a community kit](standalone/packed-projection/sm120a/README.md)
+documents the supported configuration and how to build and verify it.
+
+The open operators and the full BasicX inference engine are not the same
+runtime. End-to-end performance can differ, even when they use the same
+weights. We will bring applicable SDK performance improvements to the
+community implementations as they become available. The open operator source
+also gives developers a starting point for ports to other backends.
+
+In the near term, BasicX Runtime development will continue on NVIDIA SM120
+and SM89, Apple Metal, and AMD ROCm, as well as DirectX 12 and Vulkan
+compatibility. This is a development roadmap, not a claim that the community
+kit supports all of those backends today. Until the full BasicX Runtime is
+open-sourced, we will deliver runtime improvements and new features through SDK
+updates.
+
+### SM120a 社区过渡套件
+
+BasicX 仍在开发中。为了让更多社区开发者能支持 Lumine 2，我们将 SM120a
+算子和内核实现，以及 SPX MP 3.5a 权重的校验、加载和迁移工具开源。
+[社区过渡套件](standalone/packed-projection/sm120a/README.md)提供独立运行路径，
+无需安装 BasicX Runtime 即可运行 MP 3.5a，并说明适用环境、构建和验证方法。
+
+开源算子并不等同于完整的 BasicX 推理引擎。即使使用相同权重，两者的端到端
+性能也可能不同。后续 SDK 中适用于社区版的性能改进，我们会持续同步到
+开源实现；其他后端的开发者也可以直接以公开的算子源码为基础做适配。
+
+近期 BasicX Runtime 会继续优化 NVIDIA SM120、SM89、Apple Metal 和 AMD ROCm，
+并推进 DirectX 12 与 Vulkan 兼容性。这些是开发方向，不代表社区套件现已支持
+所有后端。在完整 Runtime 开源前，我们会继续通过 SDK 更新交付性能改进和新功能。
+
 ## Contributing
 
 Community contributions and cross-platform experiments are welcome. See the
