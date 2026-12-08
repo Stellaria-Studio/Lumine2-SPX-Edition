@@ -36,3 +36,11 @@ The closed-source SDK binaries in the Technical Preview are free to use, evaluat
 The [SPX MP 3.5a community projection preview](standalone/packed-projection/community/README.md)
 lets other CUDA applications integrate two SM89 packed projections without the
 BasicX Runtime. It is not an MP 3.5a model runner and does not include SM120 kernels.
+
+## Contributing
+
+Community contributions and cross-platform experiments are welcome. See the
+[contribution guide](CONTRIBUTING.md) and [Stellaria CLA](CLA.md) (SCLA 1.0,
+legal-review draft). The [official SCL/CLA page](https://stellaria-studio.com/license.html)
+explains the commercial and contribution agreements. Existing component licenses
+are unchanged; a pull request alone does not constitute a signed CLA.
