@@ -28,7 +28,7 @@ class StageTests(unittest.TestCase):
         return self.fixture.sha(self.archive.read_bytes())
 
     def test_stage(self):
-        self.assertEqual(stage(self.archive, self.output, self.bundle()), self.manifest_sha)
+        self.assertEqual(stage(self.archive, self.output, self.bundle("model/chat_template.jinja")), self.manifest_sha)
         self.assertTrue((self.output / self.fixture.shard.name).is_file())
 
     def test_wrong_hash(self):

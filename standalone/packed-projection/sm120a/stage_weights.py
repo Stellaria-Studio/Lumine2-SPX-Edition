@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 
 from weights import Weights
 
-FILE = re.compile(r"(?:[a-f0-9]{64}\.safetensors|[A-Za-z0-9_-]+\.(?:json|txt)|LICENSE)")
+FILE = re.compile(r"(?:[a-f0-9]{64}\.safetensors|[A-Za-z0-9_-]+\.(?:json|txt)|chat_template\.jinja|LICENSE)")
 HASH = re.compile(r"[0-9a-f]{64}")
 
 
