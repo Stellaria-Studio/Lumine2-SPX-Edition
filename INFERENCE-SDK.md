@@ -6,6 +6,8 @@ ABI 1 connects a native application to the local BasicX inference service. Suppl
 
 From an inference-enabled Windows package, run `Runtime\python.exe -I -B -c "from lumine2_product.inference_server import entry; entry()" --port 8765`. Add `--reasoning` to enable model-selected thinking. Add `--full-context` to attend to every token retained in the 128K GPU history. This mode increases latency as the context fills. Wait for `GET http://127.0.0.1:8765/health` to report readiness and check `history_access` for the active policy. Stop the launcher with Ctrl+C. The service listens on IPv4 loopback.
 
+The inference service uses a 5,480 MiB BasicX allocation budget by default. `--memory-budget-mib 5600` requests a larger lease through the scheduler. All 64 HTTP requests completed in a 720p pressure probe at the higher budget, with a 6.42 GB peak in WDDM committed process memory. The simulated tasks remained incomplete. Other GPU applications and the display driver contribute to system-wide memory usage.
+
 The official Lumine Client can connect using `MODEL_API_URL=http://127.0.0.1:8765/v1/chat/completions`. The Client owns observation, action timing, and game prompts. The service supports `/health`, `/reset`, standard chat responses, action-only replies, and sparse reasoning references. Streaming replies carry phase updates and provisional thinking previews as SSE comments starting with `: basicx `. The final `data:` events carry the committed reply and `[DONE]`. The final action is available after validation and context commit. Use reset before changing the system prompt. An active inference request occupies the service slot.
 
 ## Use the C interface
