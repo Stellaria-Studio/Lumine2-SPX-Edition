@@ -29,3 +29,35 @@ builder with a file allowlist. It does not add a BasicX Runtime dependency.
 MP 3.5a is the mixed-precision preset used for this Lumine 2 technical
 preview. It is not a required model format or a promise that future SPX
 models will use the same precision mix.
+
+## Offline integration tools
+
+These commands run on Python 3.10+ with only the standard library. They
+do not download a model, load CUDA kernels, or start the SDK:
+
+```sh
+python community_pack.py inspect
+python community_pack.py doctor
+python community_pack.py verify --archive spx-mp35a-sm89-community.zip --expect-sha256 TRUSTED_RELEASE_SHA256
+python community_pack.py check-rebuild w3-indexed build-w3/operator.ptx
+python community_pack.py layout mxfp4 64 1152 4304
+python -m unittest -v test_community_tools
+```
+
+* `inspect` emits the verified inventory, architecture and ABI entry names as
+  JSON. `doctor` checks host tooling and optionally reads NVIDIA device metadata.
+  It cannot establish driver-module compatibility, speed, or numeric correctness.
+  Compute capability 12.0 identifies a family, not successful loading of an
+  architecture-specific SM120a module. This archive still targets SM89 only.
+* `check-rebuild` checks exact bytes of a PTX you have already produced with the
+  component CMake / StSL instructions. A match is not a CUDA execution test.
+* `layout` prints the same canonical shape restrictions and sizes as the C wrapper.
+  `pack-fixture input.json output.bin WIDTH` generates a small interop test
+  operand from a rectangular JSON matrix (one float list per activation row).
+  It writes a little-endian FP32 scale and 32 signed INT8 values per block, with
+  zero-filled tail lanes. This is a synthetic fixture helper, not the SDK
+  activation path, not a checkpoint repacker, and not a numerical parity claim.
+
+See [caller-owned integration](community/README.md#caller-owned-integration)
+and the component ABI for buffer meanings. None of the commands grants
+support for ROCm, llama.cpp, SASH, full-model execution, or Blackwell.

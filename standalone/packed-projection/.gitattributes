@@ -1,0 +1,13 @@
+# Preserve sealed text assets byte-for-byte when checking out on Windows.
+.gitattributes text eol=lf
+LICENSE text eol=lf
+CMakeLists.txt text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.py text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.stsl text eol=lf
+*.ptx text eol=lf
+*.cubin -text
+*.zip -text

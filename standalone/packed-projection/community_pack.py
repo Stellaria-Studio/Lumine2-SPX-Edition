@@ -4,8 +4,12 @@
 import argparse
 import hashlib
 import json
+import re
+import struct
 from pathlib import Path
 import zipfile
+
+from community_tools import doctor, layout, pack_i8
 
 ROOT = Path(__file__).resolve().parent
 MANIFEST = "community-pack.json"
@@ -18,7 +22,7 @@ COMPONENT_FILES = {
     "operator.stsl", "operator.ptx", "abi.json", "CMakeLists.txt", "packed_projection_smoke.c",
 }
 COMMUNITY_FILES = {
-    "LICENSE", "README.md", "community_pack.py", "community/README.md", "community/CMakeLists.txt",
+    "LICENSE", "README.md", "community_pack.py", "community_tools.py", "test_community_tools.py", "community/README.md", "community/CMakeLists.txt",
     "community/spx_mp35a_projection.c", "community/spx_mp35a_projection.h",
     "community/tests/cuda.h", "community/tests/test_launch.c",
 }
@@ -71,9 +75,22 @@ def checked_members(root=None, archive=None):
     return {**contents, MANIFEST: manifest_bytes}
 
 
-def read_archive(path):
+def read_archive(path, pin=None):
     """Verify a ZIP without extracting it or following archived paths."""
-    with zipfile.ZipFile(path, "r") as archive:
+    with path.open("rb") as source:
+        if pin is not None:
+            if not re.fullmatch(r"[0-9a-fA-F]{64}", pin):
+                raise ValueError("expected SHA-256 must be 64 hexadecimal characters")
+            sha = hashlib.sha256()
+            for chunk in iter(lambda: source.read(1048576), b""):
+                sha.update(chunk)
+            if sha.hexdigest() != pin.lower():
+                raise ValueError("archive SHA-256 differs from trusted pin")
+        return _read_open_archive(source)
+
+
+def _read_open_archive(source):
+    with zipfile.ZipFile(source, "r") as archive:
         expected = FILES | {MANIFEST}
         entries = archive.infolist()
         if len(entries) != len(expected) or {item.filename for item in entries} != expected:
@@ -91,12 +108,66 @@ def main():
     sub = parser.add_subparsers(dest="cmd", required=True)
     verify = sub.add_parser("verify", help="verify exact hashes and sealed component identities")
     verify.add_argument("--archive", type=Path, help="check the distributed ZIP without extraction")
+    inspect = sub.add_parser("inspect", help="list verified entries and coverage as JSON")
+    inspect.add_argument("--archive", type=Path)
+    for command in (verify, inspect):
+        command.add_argument("--expect-sha256", help="outer archive SHA-256, from a trusted release")
+    sub.add_parser("doctor", help="report tool availability and NVIDIA metadata without executing kernels")
+    rebuild = sub.add_parser("check-rebuild", help="compare a rebuilt PTX to the sealed file")
+    rebuild.add_argument("component", choices=COMPONENTS)
+    rebuild.add_argument("ptx", type=Path)
+    sizes = sub.add_parser("layout", help="print sizes for the canonical wrapper ABI")
+    sizes.add_argument("format", choices=("w3", "mxfp4", "nvfp4"))
+    for name in ("rows", "columns", "width"):
+        sizes.add_argument(name, type=int)
+    fixture = sub.add_parser("pack-fixture", help="pack a JSON matrix into a synthetic INT8 activation fixture")
+    fixture.add_argument("input", type=Path)
+    fixture.add_argument("output", type=Path)
+    fixture.add_argument("width", type=int)
     pack = sub.add_parser("build", help="write a deterministic allowlisted ZIP")
     pack.add_argument("output", type=Path)
     args = parser.parse_args()
     try:
-        files = checked_members(ROOT,read_archive(args.archive)) if (
-            args.cmd == "verify" and args.archive is not None) else checked_members(ROOT)
+        if args.cmd == "layout":
+            print(json.dumps(layout(args.format, args.rows, args.columns, args.width), indent=2))
+            return
+        if args.cmd == "pack-fixture":
+            if args.input.stat().st_size > 16 * 1024 * 1024:
+                raise ValueError("fixture input exceeds 16 MiB")
+            data = pack_i8(json.loads(args.input.read_bytes()), args.width)
+            with args.output.open("xb") as out:
+                out.write(data)
+            print(f"{len(data)} fixture bytes, SHA-256 {digest(data)}")
+            return
+        archive, pin = getattr(args, "archive", None), getattr(args, "expect_sha256", None)
+        if pin is not None and archive is None:
+            raise ValueError("--expect-sha256 requires --archive")
+        files = checked_members(ROOT, read_archive(archive, pin) if archive else None)
+        manifest = json.loads(files[MANIFEST])
+        if args.cmd == "inspect":
+            print(json.dumps({
+                "schema": manifest["schema"], "architectures": manifest["architectures"],
+                "status": manifest["status"], "requires_basicx_runtime": manifest["requires_basicx_runtime"],
+                "end_to_end_inference": False,
+                "components": [
+                    {"name": name, "entry": entry, "metadata": json.loads(files[f"{name}/component.json"])}
+                    for name, entry in COMPONENTS.items()
+                ],
+            }, indent=2))
+            return
+        if args.cmd == "doctor":
+            print(json.dumps(doctor(manifest["architectures"]), indent=2))
+            return
+        if args.cmd == "check-rebuild":
+            candidate = args.ptx
+            if not candidate.is_file() or candidate.stat().st_size > 16 * 1024 * 1024:
+                raise ValueError("invalid rebuilt PTX")
+            actual = digest(candidate.read_bytes())
+            sealed = digest(files[f"{args.component}/operator.ptx"])
+            if actual != sealed:
+                raise ValueError(f"rebuilt PTX differs: got {actual}, expected {sealed}")
+            print(f"Byte-identical rebuilt PTX: {args.component} {sealed}")
+            return
         if args.cmd == "verify":
             print(f"Verified {len(files)} files; two sealed SM89 projections.")
             return
@@ -108,7 +179,7 @@ def main():
                 info.external_attr = 0o100644 << 16
                 archive.writestr(info, data)
         print(f"{digest(args.output.read_bytes())}  {args.output}")
-    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile) as e:
+    except (OSError, ValueError, TypeError, KeyError, OverflowError, struct.error, zipfile.BadZipFile) as e:
         parser.exit(1, f"{e}\n")
 
 
