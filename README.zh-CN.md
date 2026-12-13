@@ -69,14 +69,14 @@ b1 与 b2 的基础档案均约 4.23 GB。Windows b1 还使用匹配运行时附
 
 | 发行资产 | 下载 | 使用文档 |
 | --- | --- | --- |
-| Windows x64 桌面客户端 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01-Windows-x64.zip) | [Windows](WINDOWS.md) |
+| Windows x64 桌面客户端 0B01.1 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.1-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.1-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
 | Windows x64 Server | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Windows-x64.zip) | [Windows](WINDOWS.md) |
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) | [Linux](LINUX.md) |
 | macOS arm64 Server（实验性） | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal](METAL.md) |
 | Integration SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-SDK.zip) | [SDK](sdk/README.md) |
 | Backend SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [后端开发](backend/README.md) |
 
-解压前请核对 [Windows、Mac 与 SDK SHA-256 清单](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) 或 [Linux 独立校验文件](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256)。模型单独下载，客户端与 Server 需要相应的运行组件及模型资产。
+桌面版 0B01.1 请用表中独立的 SHA-256 校验。其他版本请核对 [原版 Windows、Mac 与 SDK SHA-256 清单](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) 或 [Linux 独立校验文件](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256)。模型单独下载，客户端与 Server 需要相应的运行组件及模型资产。
 
 ## 硬件支持
 
@@ -90,7 +90,7 @@ b1 与 b2 的基础档案均约 4.23 GB。Windows b1 还使用匹配运行时附
 | Apple M5 | 仅研发回放数据 | 尚无独立发行资格 |
 | AMD ROCm 等后端 | 开发者接口 | 公开注册 ABI 与示例，尚无合格 GPU 推理后端 |
 
-参考设备的实测不代表架构内每一张显卡均已验证。Windows 需要支持 CUDA 13.1 的 NVIDIA 驱动，首次安装建议预留约 16 GB 磁盘空间。Linux 的环境要求及资源额度见 [LINUX.md](LINUX.md)。
+参考设备的实测不代表架构内每一张显卡均已验证。Windows 本机推理需要支持 CUDA 13.1 的 NVIDIA 驱动，首次安装建议预留约 16 GB 磁盘空间。Linux 的环境要求及资源额度见 [LINUX.md](LINUX.md)。
 
 > [!WARNING]
 > Metal 服务可能出现异常或重复输出，性能无法满足实时控制需求。仅建议用于独立图像推理与接口联调，请勿将结果直接用于键鼠控制。Mac 发行包未经过 Apple 公证，具体安装和限制见 [METAL.md](METAL.md)。
@@ -99,8 +99,10 @@ b1 与 b2 的基础档案均约 4.23 GB。Windows b1 还使用匹配运行时附
 
 ### 本地桌面
 
+**0B01.1 下载修复**　解压到新目录，保留原有缓存。点击「模型」即可选择 MP3.5b2、MP3.5b1、官方权重或 MP3.5a。AMD 设备推荐下载 b2。点击「仅下载」后，可用「打开目录」查看已校验的文件，当前模型保持不变。AMD 暂不支持本机推理，可使用配对的局域网服务。
+
 1. 将完整 Windows 客户端 ZIP 解压至可写目录，保留 Runtime 和 Assets 结构。
-2. 运行 `Lumine 2 SPX Edition.exe`，选择「本机推理」。参考 SM120 设备推荐 MP3.5b1；旧用户可选择 MP3.5a 复用已校验的缓存。
+2. 运行 `Lumine 2 SPX Edition.exe`，选择「是」打开模型列表。参考 SM120 设备推荐 MP3.5b1，旧用户可选择 MP3.5a 复用已校验的缓存。
 3. 首次启动按需下载并校验模型、[固定版本 GPU Runtime](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/v0.1.0/Lumine2-SPX-Edition-v0.1.0-Windows-GPU-Runtime.zip) 与 Triton 依赖。
 4. 选择有权捕获和控制的游戏窗口，提交任务。按 **F10** 暂停或恢复。Live SDK 支持固定 360p、720p 或发行默认观察配置，以及光标捕获和推理选项。
 

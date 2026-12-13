@@ -71,14 +71,14 @@ The .spx containers require a compatible reader or runtime. They are not directl
 
 | Package | Download | Setup |
 | --- | --- | --- |
-| Windows x64 Desktop | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01-Windows-x64.zip) | [Windows guide](WINDOWS.md) |
+| Windows x64 Desktop 0B01.1 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.1-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.1-Windows-x64.zip.sha256) | [Windows guide](WINDOWS.md) |
 | Windows x64 Server | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Windows-x64.zip) | [Windows guide](WINDOWS.md) |
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) | [Linux guide](LINUX.md) |
 | macOS arm64 Server (Experimental) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal guide](METAL.md) |
 | Integration SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-SDK.zip) | [SDK documentation](sdk/README.md) |
 | Backend SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [Backend documentation](backend/README.md) |
 
-Verify the [Windows, Mac and SDK SHA-256 list](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) or the [Linux SHA-256 file](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) before extraction. Models are downloaded separately. The desktop and server packages require their matching runtime and model assets.
+Verify desktop 0B01.1 with its own SHA-256 above. For other builds see the [original Windows, Mac and SDK SHA-256 list](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) or the [Linux SHA-256 file](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) before extraction. Models are downloaded separately. The desktop and server packages require their matching runtime and model assets.
 
 ## Hardware support
 
@@ -92,7 +92,7 @@ Verify the [Windows, Mac and SDK SHA-256 list](https://github.com/Stellaria-Stud
 | Apple M5 | Research measurements only | No independent release qualification |
 | AMD ROCm and other backends | Developer access | Registration ABI and example; no qualified GPU inference backend |
 
-A tested GPU is a reference configuration, not a guarantee for every device in the architecture family. Windows requires a CUDA 13.1-capable NVIDIA driver and roughly 16 GB of available disk space for provisioning. Linux requirements and admission budgets are listed in [LINUX.md](LINUX.md).
+A tested GPU is a reference configuration, not a guarantee for every device in the architecture family. Local Windows inference requires a CUDA 13.1-capable NVIDIA driver and roughly 16 GB of available disk space for provisioning. Linux requirements and admission budgets are listed in [LINUX.md](LINUX.md).
 
 > [!WARNING]
 > The Metal service is experimental and may fail or produce repetitive output. It is unsuitable for real-time control. Use it for independent-image integration testing only, never to drive keyboard or mouse input. The Mac build is not Apple-notarized; see [METAL.md](METAL.md) for installation and observed limitations.
@@ -101,8 +101,10 @@ A tested GPU is a reference configuration, not a guarantee for every device in t
 
 ### Local desktop
 
+**0B01.1 model downloads**. Open 模型 to download MP3.5b2, MP3.5b1, the official weights or MP3.5a on any GPU. AMD devices get a b2 download recommendation. 仅下载 verifies the files without changing the selected model. 打开目录 opens the cache. AMD users can use paired LAN preview for inference. Local AMD inference is unavailable.
+
 1. Extract the complete Windows desktop ZIP to a writable directory, retaining its Runtime and Assets structure.
-2. Launch `Lumine 2 SPX Edition.exe`, choose local inference (本机推理), and select MP3.5b1 on the reference SM120 device. Select MP3.5a to reuse a verified legacy cache.
+2. Launch `Lumine 2 SPX Edition.exe`, choose Yes to open the model list, and select MP3.5b1 on the reference SM120 device. Select MP3.5a to reuse a verified legacy cache.
 3. The first run downloads and verifies the model, [pinned GPU runtime](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/v0.1.0/Lumine2-SPX-Edition-v0.1.0-Windows-GPU-Runtime.zip) and Triton dependencies as needed.
 4. Select a game window you are permitted to capture and control, then submit a task. Use **F10** to pause or resume. The Live SDK supports fixed 360p/720p or release-profile observations, cursor capture and inference options.
 
