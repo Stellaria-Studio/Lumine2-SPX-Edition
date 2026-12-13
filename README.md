@@ -213,6 +213,7 @@ The existing community components remain available for experimentation without d
 - [SM89 packed projection preview](standalone/packed-projection/community/README.md) — individual packed operators, not a complete inference runner.
 - [SM120a transition kit](standalone/packed-projection/sm120a/README.md) — operator source, weight verification, loading and migration utilities.
 - [SM120a standalone replay runner](standalone/packed-projection/sm120a/runtime/README.md) — a single-image reference runner for MP3.5a, independent of the BasicX runtime.
+- [Windows ROCm replay experiment](standalone/windows-rocm-mp35b2/README.md) — independent MP3.5b2 mixed-INT3 inference on saved images for RX 7800M (gfx1101).
 
 These components have their own dependencies and scope. They do not automatically support every new SPX pack or reproduce full BasicX performance.
 
