@@ -1,69 +1,68 @@
-# Building the Windows ROCm replay worker
+# Build the MP3.5b2 replay worker on Windows ROCm
 
-This is a standalone experiment for one **AMD Radeon RX 7800M** on Windows
-x64. The worker checks the exact adapter name at `ROCm0`. The HIP build targets
-`gfx1101` and uses RDNA 3 wave32 BF16 WMMA intrinsics. Other adapters, multiple
-active GPUs and other llama.cpp revisions have no validation here.
+[English](BUILD.md) · [简体中文](BUILD.zh-CN.md)
 
-Use a separate build directory and a dedicated DLL directory. The SPX packed
-matrices use ggml quantization types only to reserve storage. **Never load
-`language.b2pack` in an ordinary llama.cpp build** or substitute a stock
-`ggml-hip.dll`. A result from such a run could look plausible while using
-incorrect weights.
+The worker requires `ROCm0` to report `AMD Radeon RX 7800M`. Its `gfx1101`
+kernels use RDNA 3 wave32 BF16 WMMA intrinsics. Testing covers only this GPU
+running alone with llama.cpp b13056.
 
-## Prerequisites
+**Never load `language.b2pack` with stock llama.cpp or a stock
+`ggml-hip.dll`.** SPX uses ggml quantization types only to reserve storage.
+Standard kernels can misread the weights and produce plausible output.
 
-- Windows x64, an AVX2-capable CPU and an AMD driver compatible with the
-  locally installed ROCm 10.2.0 SDK.
-- Visual Studio 2022 C++ Build Tools with a Windows SDK, CMake and Ninja.
-  Use an **x64 Native Tools Command Prompt** where `cl`, `cmake`, `ninja` and
-  `python` are on `PATH`. The build script needs Python 3.10+ with the standard
-  library only.
-- A complete Windows ROCm development tree, including `lib/llvm/bin/clang++.exe`,
+## 1. Prepare the toolchain
+
+- Use Windows x64, an AVX2 CPU and a driver compatible with ROCm 10.2.0.
+- Install Visual Studio 2022 C++ Build Tools, Windows SDK, CMake, Ninja
+  and Python 3.10+. [build.py](build.py) uses only the standard library.
+- Install the full Windows ROCm SDK. Check for `lib/llvm/bin/clang++.exe`,
   `lib/llvm/amdgcn/bitcode` and CMake packages for HIP, hipBLAS and rocBLAS.
-  Keep the corresponding runtime and BLAS libraries, including hipBLASLt
-  and kernel data for `gfx1101`, installed as a matching set. A driver alone
-  lacks the compiler and device libraries.
-- A clean [llama.cpp b13056 source archive](https://github.com/ggml-org/llama.cpp/archive/d7e1e799b8d5c0c510b6656e079df62fe4f889ac.zip)
-  or checkout at [`d7e1e799b8d5c0c510b6656e079df62fe4f889ac`](https://github.com/ggml-org/llama.cpp/tree/d7e1e799b8d5c0c510b6656e079df62fe4f889ac).
-  Extract it first. Use a short parent path for Windows path limits.
-  The worker uses the release's `llama_batch_ext`, `mtmd` and vendored
-  `nlohmann/json.hpp`. No separate JSON package, server or BasicX SDK is
-  required.
+  Match the runtime, BLAS libraries, hipBLASLt and `gfx1101` kernel data
+  to the SDK. The driver alone lacks the compiler and device libraries.
+- Extract the [b13056 archive](https://github.com/ggml-org/llama.cpp/archive/d7e1e799b8d5c0c510b6656e079df62fe4f889ac.zip)
+  or use a clean checkout of [`d7e1e799b8d5c0c510b6656e079df62fe4f889ac`](https://github.com/ggml-org/llama.cpp/tree/d7e1e799b8d5c0c510b6656e079df62fe4f889ac).
+  It supplies `llama_batch_ext`, `mtmd` and `nlohmann/json.hpp`.
+  No separate JSON package, server or BasicX SDK is required.
 
-## Build
+## 2. Build the worker and HIP module
 
-Run from the directory containing this file. Set `LLAMA_SRC` to the extracted
-folder with the top-level `CMakeLists.txt`, `B2_OUT` to a **new** short path
-outside both checkouts and `ROCM_DEV` to the development tree (for example,
-the `_rocm_sdk_devel` directory of a populated SDK). These are local paths.
+In this directory, open an **x64 Native Tools Command Prompt** with `cl`,
+`cmake`, `ninja` and `python` on `PATH`. Set these variables to short paths
+to avoid Windows path limits.
+
+| Variable | Directory |
+|---|---|
+| `LLAMA_SRC` | Clean llama.cpp root containing the top-level `CMakeLists.txt` |
+| `B2_OUT` | A path that does **not yet exist**, outside both source trees |
+| `ROCM_DEV` | ROCm development tree, typically `_rocm_sdk_devel` |
 
 ```bat
 python -B build.py --source "%LLAMA_SRC%" --out "%B2_OUT%" --rocm "%ROCM_DEV%" --jobs 4
 ```
 
-The script verifies a digest of all 2,228 input files in the copied build
-subset after normalizing CRLF. It patches only `%B2_OUT%\llama.cpp`.
-The build has two Release configurations with the same pinned headers and
-dynamic backend ABI.
+Compiling HIP templates can take time. Lower `--jobs` if memory is tight.
+The script verifies a digest of 2,228 copied files with CRLF normalized
+and patches only `%B2_OUT%\llama.cpp`. Both Release builds share the same
+headers and dynamic backend ABI.
 
-1. MSVC builds the worker, the CPU backend, ggml, llama and mtmd together
-   under `host`. OpenMP and optional server and UI targets are disabled.
-2. ROCm Clang builds the HIP module under `hip`. Only its `ggml-hip.dll` joins
-   the MSVC runtime. The module intercepts B2 matrix multiplication before
-   standard dispatch and turns off fusion to keep these matrices out of
-   regular quantized kernels.
+| Build | Compiler | Files copied to `%B2_OUT%\bin` |
+|---|---|---|
+| `host` | MSVC | `prefix_host.exe`, `ggml.dll`, `ggml-base.dll`, `ggml-cpu.dll`, `llama.dll`, `mtmd.dll` |
+| `hip` | ROCm Clang | `ggml-hip.dll` |
 
-The script stages `prefix_host.exe`, `ggml.dll`, `ggml-base.dll`, `ggml-cpu.dll`,
-`llama.dll`, `mtmd.dll` and `ggml-hip.dll` in `%B2_OUT%\bin`. No weights or AMD
-redistributables are included. The HIP template compilation can be lengthy.
-Reduce `--jobs` on memory-constrained hosts.
+The build disables OpenMP, server and UI targets. The HIP module disables
+fusion and intercepts B2 matrix multiplication before standard dispatch
+to keep packed weights out of ordinary quantized kernels. The build includes
+no weights or AMD runtime files.
 
-For a source-only check on any platform, supply `--prepare-only` and omit
-`--rocm`. To inspect the generated build commands on Windows, supply
-`--configure-only` with `--rocm`. Neither option stages a runnable directory.
-After configuration the following commands check the host and the changed
-HIP translation unit separately, without building all HIP templates.
+### Optional build checks
+
+Each check needs a new `B2_OUT`. Neither stages a runnable worker.
+
+- `--prepare-only` without `--rocm` verifies and patches the copy on any platform.
+- `--configure-only` with `--rocm` generates Windows build commands. To check
+  the host link and compile only the changed HIP translation unit, run
+  these commands next.
 
 ```bat
 cmake --build "%B2_OUT%\host" --target prefix_host --parallel 2
@@ -75,15 +74,15 @@ set "PATH=%ROCM_DEV%\bin;%PATH%"
 ninja -C "%B2_OUT%\hip" -j 2 ggml/src/ggml-hip/CMakeFiles/ggml-hip.dir/__/ggml-cuda/ggml-cuda.cu.obj
 ```
 
-## Local runtime
+## 3. Set up the runtime
 
-Keep AMD's runtime and kernel data together. For a split SDK set `ROCM_CORE`
-and `ROCM_LIBS` to the matching `_rocm_sdk_core` and `_rocm_sdk_libraries`
-directories. If one populated SDK tree contains both sets of libraries and
-the required device data, both variables can point to that tree. In a new
-command prompt, use the following local setup. The three application-local
-DLL copies avoid accidentally resolving a different HIP runtime from
-System32. Use only the trusted SDK from this build.
+In a new command prompt, **set `B2_OUT` again** to the completed build
+and use the same trusted SDK. Point `ROCM_CORE` to `_rocm_sdk_core` and
+`ROCM_LIBS` to `_rocm_sdk_libraries`. For a unified SDK, both can point to
+the root containing the libraries and device data. Keep kernel data in place.
+
+Copy these DLLs beside the worker so Windows loads them before any HIP
+runtime in `System32`. Keep `bin` free of other backend plugins.
 
 ```bat
 set "ROCM_PATH=%ROCM_CORE%"
@@ -94,45 +93,49 @@ copy /b "%ROCM_CORE%\bin\amd_comgr.dll" "%B2_OUT%\bin\"
 copy /b "%ROCM_CORE%\bin\rocm_kpack.dll" "%B2_OUT%\bin\"
 ```
 
-Point [replay.py](replay.py) at `--runtime "%B2_OUT%\bin"` and the model
-directory from [convert.py](convert.py). Use short ASCII paths for the native
-worker's file arguments. Keep this directory free of other backend plugins.
-The Python runner checks the converted files and B2 markers, supplies the
-environment and validates dispatch logs. Compile and link checks alone
-cannot qualify the device, numerical results or timing.
+Follow the [README](README.md) in the same window. Pass [replay.py](replay.py)
+`--runtime "%B2_OUT%\bin"` and the [convert.py](convert.py) output as
+`--model`. Use short ASCII paths. The runner checks model files and B2
+markers, sets the environment and verifies dispatch logs.
 
-The worker holds one immutable model and accepts serial, single-image
-requests over local pipes. It keeps a reusable text prefix of at most
-1,024 tokens including the vision start, and discards the previous image
-and decoded state. The joint batch contains 880 image rows and seven text
-rows. It decodes at most 56 tokens. Unsupported layouts and kernel assertions
-can terminate the process.
+## Request and memory limits
 
-The same binary supports optional `--stream-vision`. This path is specific
-to the 334-tensor projection from the pinned conversion. It maps a
-921,686,656-byte page-locked host buffer, reserves 190,894,720 device bytes
-for frequently used tensors and reuses 9,916,416 bytes of staging space
-on one HIP stream. Expect 96 transfers totaling 730,791,936 bytes per frame.
-The stream path disables graph replay and concurrent graph optimization.
-This trades host memory and transfer time for lower dedicated GPU memory.
-The standalone worker computes its prefix on the first request. The separate
-priming step in the historical streaming benchmark is absent.
+One process serves one fixed model over local pipes, one image at a time.
+It caches up to 1,024 prefix tokens including the vision start and discards
+prior images and decoded state. Joint prefill combines 880 image rows and
+seven text rows. Decoding produces at most 56 tokens. Unsupported layouts
+or failed kernel assertions can stop the worker.
 
-## Source comparison and verification scope
+Use `--stream-vision` with the same build and the pinned 334-tensor vision
+projector. It trades host memory and transfer time for lower GPU memory use.
+One HIP stream reuses the staging buffer with graph replay and concurrent
+graph optimization disabled.
 
-The earlier local HIP study also carried opt-in experiments in
-`gated-delta-net-mma.cu` (GDN dispatch), `gated_delta_net.cu` (timers) and
-`mmq.cu` (Q6 threshold). Its source tree contained a separate mtmd image
-cache experiment in `tools/mtmd/mtmd.cpp`. The B2 experiment used the
-standard b13056 mtmd interface and enabled none of those options. This build
-keeps the release versions of all four files. The patch is confined to
-`ggml/src/ggml-cuda/ggml-cuda.cu`, the three local headers, the host source
-and an additional top-level CMake target. The generated dispatcher, written
-with LF line endings, has SHA-256
+| Resource | Bytes |
+|---|---:|
+| Mapped, page-locked host buffer | 921,686,656 |
+| Frequently used tensors on the GPU | 190,894,720 |
+| GPU staging buffer | 9,916,416 |
+| 96 matrix transfers per frame | 730,791,936 |
+
+The earlier streaming benchmark primed the prefix separately. This worker
+includes that work in the first request.
+
+## Verify the source and results
+
+The patch updates `ggml/src/ggml-cuda/ggml-cuda.cu` and adds three headers,
+the worker source and a top-level CMake target. With LF line endings,
+the generated dispatcher should have SHA-256
 `9e3376efa73b249ed0388ef1edcee68c3ac3efd322d5e8c8ad54a45efb40d04a`.
 
-See [BENCHMARKS.md](BENCHMARKS.md) for the incremental link, GPU replay,
-CPU checks and remaining verification scope. External llama.cpp
-source and its [MIT license](https://github.com/ggml-org/llama.cpp/blob/d7e1e799b8d5c0c510b6656e079df62fe4f889ac/LICENSE)
-remain in the private build tree. The SDK, models and their licenses are
-obtained separately.
+The earlier B2 run used the standard b13056 mtmd API with four experiments
+disabled. This build keeps the release versions of `gated-delta-net-mma.cu`
+(GDN dispatch), `gated_delta_net.cu` (timers), `mmq.cu` (Q6 threshold)
+and `tools/mtmd/mtmd.cpp` (image cache).
+
+Compilation and linking alone cannot establish GPU support, accuracy or speed.
+[Benchmarks](BENCHMARKS.md) document the incremental link, GPU replays and
+CPU checks. A full HIP build without cached objects remains unverified.
+
+The copied llama.cpp sources and [MIT license](https://github.com/ggml-org/llama.cpp/blob/d7e1e799b8d5c0c510b6656e079df62fe4f889ac/LICENSE)
+stay in the local build tree. Obtain the SDK, models and their licenses separately.

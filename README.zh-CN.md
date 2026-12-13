@@ -209,7 +209,7 @@ ctest --test-dir build -C Release --output-on-failure
 - [SM89 社区投影预览](standalone/packed-projection/community/README.md)：独立压缩投影算子，并非完整推理引擎。
 - [SM120a 社区过渡套件](standalone/packed-projection/sm120a/README.md)：算子源码、权重校验、加载与迁移工具。
 - [SM120a 独立回放程序](standalone/packed-projection/sm120a/runtime/README.md)：面向 MP3.5a 的单图参考运行器，无需 BasicX Runtime。
-- [Windows 原生 ROCm 回放实验](standalone/windows-rocm-mp35b2/README.md)，在 RX 7800M（gfx1101）上用 MP3.5b2 混合 INT3 对本地图片独立推理。
+- [Windows 原生 ROCm 回放实验](standalone/windows-rocm-mp35b2/README.zh-CN.md) 支持在 RX 7800M（gfx1101）上用 MP3.5b2 混合 INT3 对本地图片进行离线推理。
 
 这些组件具有独立依赖和适用范围，不自动兼容所有新 SPX 权重，也不保证达到完整 BasicX 的性能。
 
