@@ -37,14 +37,17 @@ class ModelRelease:
     size: int
     expanded_size: int
     sha256: str
+    profile: str = "MP3.5a"
+    source: str = ""
 
     def __post_init__(self):
         if (not re.fullmatch(r'[A-Za-z0-9][\w.-]*/[A-Za-z0-9][\w.-]*', self.repo, re.ASCII)
                 or not re.fullmatch(r'[A-Za-z0-9][\w.-]{0,79}', self.revision, re.ASCII)
-                or not re.fullmatch(r'[A-Za-z0-9][\w.-]*\.zip', self.archive, re.ASCII)
+                or not re.fullmatch(r'[A-Za-z0-9][\w.-]*\.(?:zip|spx)', self.archive, re.ASCII)
                 or not re.fullmatch(r'[0-9a-f]{64}', self.sha256)
                 or type(self.size) is not int or not 0 < self.size <= 12 << 30
-                or type(self.expanded_size) is not int or not 0 < self.expanded_size <= 16 << 30):
+                or type(self.expanded_size) is not int or not 0 < self.expanded_size <= 16 << 30
+                or (self.container and self.expanded_size != self.size)):
             raise ValueError('模型下载清单无效')
 
     @property
@@ -53,7 +56,16 @@ class ModelRelease:
 
     @property
     def directory(self):
+        if self.profile!='MP3.5a':
+            return f'SPX-{self.profile}-{self.sha256}'
         return f'SPX-MP-3.5a-{self.sha256[:20]}'
+
+    @property
+    def container(self):
+        return self.archive.endswith('.spx')
+
+    def model_path(self, directory):
+        return directory/'model.spx' if self.container else directory
 
 
 def _cache_root():
@@ -61,36 +73,267 @@ def _cache_root():
     return home/'Stellaria'/'Lumine2 SPX Edition'/'Models'
 
 
+INDEX = 'model.safetensors.index.json'
+LABELS = {'MP3.5b1':'MP3.5b1', 'MP3.5b2':'MP3.5b2', 'official':'官方权重', 'MP3.5a':'MP3.5a · 已发布版本'}
+CATALOG = 'basicx.model-download.v2'
+
+
+@dataclass(frozen=True)
+class SourceFile:
+    repo: str
+    revision: str
+    archive: str
+    size: int
+    sha256: str
+
+    @property
+    def url(self):
+        return f'https://huggingface.co/{self.repo}/resolve/{self.revision}/{self.archive}?download=true'
+
+
+@dataclass(frozen=True)
+class OfficialRelease:
+    files: tuple
+    sha256: str
+    container = False
+    profile = 'official'
+
+    @property
+    def size(self):
+        return sum(item.size for item in self.files)
+
+    @property
+    def directory(self):
+        return f'official-{self.sha256}'
+
+    def model_path(self, directory):
+        return directory
+
+
+def _official(repo, revision, files, source):
+    if repo!='LumineResearch/Lumine2' or not 1<=len(files)<=128:
+        raise ValueError('无效的官方权重来源')
+    if not (REQUIRED-{'spx-weights.json'}|{INDEX})<=files.keys() or files[INDEX]['sha256']!=source:
+        raise ValueError('缺少官方模型配置或索引')
+    entries = []
+    for name, data in sorted(files.items()):
+        if (not re.fullmatch(r'(?:model-\d{5}-of-\d{5}\.safetensors|model\.safetensors\.index\.json|'
+                             r'(?:generation_config|config|processor_config|tokenizer|tokenizer_config|preprocessor_config)\.json|chat_template\.jinja)', name, re.ASCII)
+                or not re.fullmatch('[a-f0-9]{64}', data['sha256'])
+                or type(data['size']) is not int or not 0<data['size']<=8<<30):
+            raise ValueError('无效的官方权重文件')
+        entries.append(SourceFile(repo,revision,name,data['size'],data['sha256']))
+    identity = sha256(json.dumps(files,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+    release = OfficialRelease(tuple(entries),identity)
+    if release.size>32<<30 or not any(x.archive.endswith('.safetensors') for x in entries):
+        raise ValueError('无效的权重分片')
+    return release
+
+
+def catalog(root):
+    path = root/'Assets'/MANIFEST
+    if not path.is_file():
+        return {}
+    return parse_catalog(json.loads(path.read_bytes()))
+
+
+def parse_catalog(data):
+    if 'schema' not in data:
+        if data.keys()!={'repo','revision','archive','size','expanded_size','sha256'}:
+            raise ValueError('旧版模型清单字段无效')
+        return {'MP3.5a':(ModelRelease(**data),{})}
+    if data['schema']!=CATALOG or not re.fullmatch('[a-f0-9]{64}',data['source_index_sha256']):
+        raise ValueError('无法识别模型目录')
+    result = {}
+    for key,item in data['profiles'].items():
+        if (key not in ('MP3.5a','MP3.5b1','MP3.5b2','official') or
+                not re.fullmatch('[a-f0-9]{40}',item['revision'])):
+            raise ValueError('无效的权重版本')
+        if key=='MP3.5a':
+            release = ModelRelease(**{k:item[k] for k in ('repo','revision','archive','size','expanded_size','sha256')})
+            if release.container:
+                raise ValueError('Expected the legacy zip archive')
+        elif key=='official':
+            release = _official(item['repo'],item['revision'],item['files'],data['source_index_sha256'])
+        else:
+            release = ModelRelease(**{k:item[k] for k in ('repo','revision','archive','size','expanded_size','sha256')},
+                                   profile=key,source=data['source_index_sha256'])
+            if not release.container:
+                raise ValueError('新版本需要已封装的 SPX 权重')
+        targets = item['targets']
+        if (not isinstance(targets,dict) or not targets or
+                any(not re.fullmatch(r'(?:cuda-sm\d{2,3}|metal-m[45])',target) or
+                    type(limit) is not int or not 0<limit<=131072 for target,limit in targets.items())):
+            raise ValueError('缺少已验证设备的显存需求')
+        result[key] = release,targets
+    if not result or len({x.sha256 for x,_ in result.values()})!=len(result):
+        raise ValueError('多个版本指向相同权重')
+    return result
+
+
+def _selection(root):
+    key = sha256(os.fsencode(str(root.resolve()))).hexdigest()[:24]
+    return _cache_root()/f'selected-{key}.json'
+
+
 def _load_release(root):
-    manifest = root/'Assets'/MANIFEST
-    if not manifest.is_file():
-        raise FileNotFoundError('模型尚未安装。请使用完整的软件目录或下载当前版本的模型。')
-    return ModelRelease(**json.loads(manifest.read_bytes()))
+    options = catalog(root)
+    if set(options)=={'MP3.5a'}:
+        return options['MP3.5a'][0]
+    try:
+        choice = json.loads(_selection(root).read_bytes())
+        selected = options[choice['profile']][0]
+        if selected.sha256==choice['sha256']:
+            return selected
+    except (OSError,TypeError,KeyError,ValueError):
+        pass
+    raise FileNotFoundError('请先选择并安装此版本支持的模型。')
+
+
+def probe_device():
+    import platform
+    import subprocess
+    try:
+        def query(args):
+            return subprocess.check_output(args,timeout=3,text=True,
+                creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)).strip()
+
+        if platform.system()=='Darwin':
+            name = query(['sysctl','-n','machdep.cpu.brand_string'])
+            match = re.fullmatch(r'Apple M([45])(?: Pro)?',name)
+            if match:
+                return name,'metal-m'+match[1],int(query(['sysctl','-n','hw.memsize']))>>20
+        else:
+            lines = query(['nvidia-smi','--query-gpu=name,compute_cap,memory.total',
+                           '--format=csv,noheader,nounits']).splitlines()
+            if len(lines)==1:
+                name,cc,memory = (part.strip() for part in lines[0].split(','))
+                return name,'cuda-sm'+cc.replace('.',''),int(memory)
+    except (ValueError,OSError,subprocess.SubprocessError):
+        pass
+    return '尚未确认单一执行设备','',0
+
+
+def choices(root, device):
+    _,target,capacity = device
+    versions = catalog(root)
+    order = ['MP3.5b1','MP3.5b2','official']
+    if target!='cuda-sm120':
+        order[:2] = reversed(order[:2])
+    if 'MP3.5a' in versions:
+        order.append('MP3.5a')
+    result = []
+    for key in order:
+        if key not in versions:
+            result.append((key,'尚未发布',False))
+            continue
+        release,targets = versions[key]
+        if targets and target not in targets:
+            result.append((key,'此设备暂无合格方案',False))
+        elif targets.get(target,0)>capacity:
+            result.append((key,f'至少需要 {targets[target]} MiB',False))
+        else:
+            result.append((key,f'{release.size/1e9:.2f} GB',True))
+    return result
+
+
+def install_choice(root, key, device, status, cancelled):
+    if not any(k==key and ok for k,_,ok in choices(root,device)):
+        raise ValueError('此版本暂不可用')
+    release = catalog(root)[key][0]
+    path = ensure_model(root,status,cancelled,release=release)
+    _check_cancelled(cancelled)
+    target = _selection(root)
+    temp = target.with_suffix('.'+uuid4().hex)
+    try:
+        temp.write_text(json.dumps(dict(profile=key,sha256=release.sha256)),encoding='utf-8')
+        temp.replace(target)
+    finally:
+        temp.unlink(missing_ok=True)
+    return path
+
+
+def _install_official(cache, destination, release, status, cancelled):
+    stage = cache/(release.directory+'.partial')
+    stage.mkdir(exist_ok=True)
+    if stage.is_symlink() or any(x.is_symlink() or not x.is_file() or x.name not in
+                                 {READY_FILE,*(item.archive for item in release.files)} for x in stage.iterdir()):
+        raise ValueError('官方权重暂存目录包含未知文件')
+    remaining = sum(item.size-min(item.size,(stage/item.archive).stat().st_size)
+                    if (stage/item.archive).exists() else item.size for item in release.files)
+    if disk_usage(cache).free<remaining+(64<<20):
+        raise RuntimeError('官方分片下载空间不足')
+    for i,item in enumerate(release.files,1):
+        _check_cancelled(cancelled)
+        path = stage/item.archive
+        _fetch(item,path,status,cancelled,label=f'官方权重 {i}/{len(release.files)}')
+        status(f'正在校验 {item.archive}')
+        if _digest(path,cancelled)!=item.sha256:
+            path.unlink()
+            raise ValueError(f'文件校验失败 {item.archive}')
+    weights = json.loads((stage/INDEX).read_bytes())['weight_map']
+    if (not weights or set(weights.values())!={item.archive for item in release.files
+                                             if item.archive.endswith('.safetensors')}):
+        raise ValueError('分片与官方索引不符')
+    (stage/READY_FILE).write_text(json.dumps(dict(archive_sha256=release.sha256)),encoding='utf-8')
+    _check_cancelled(cancelled)
+    if destination.exists():
+        destination.replace(cache/(release.directory+'.damaged-'+uuid4().hex))
+    stage.replace(destination)
+    return destination
 
 
 def _model_files(directory):
     return all((directory/name).is_file() for name in REQUIRED)
 
 
-def _cached(directory, release):
+def _container_library(root):
+    libraries = ('Stellaria_BasicX_WorkloadBridge.dll', 'libStellaria_BasicX_WorkloadBridge.dylib',
+                 'libStellaria_BasicX_WorkloadBridge.so')
+    native = root/'Assets'/'Native'
+    return next((native/name for name in libraries if (native/name).is_file()), None)
+
+
+def _cached(directory, release, root):
     try:
         ready = json.loads((directory/READY_FILE).read_bytes())
-        return (ready.get('archive_sha256') == release.sha256 and _model_files(directory) and
+        if ready.get('archive_sha256') != release.sha256:
+            return False
+        if isinstance(release,OfficialRelease):
+            expected = {READY_FILE,*(item.archive for item in release.files)}
+            if directory.is_symlink() or any(f.is_symlink() or f.name not in expected for f in directory.iterdir()):
+                return False
+            return all((directory/item.archive).stat().st_size==item.size and
+                       _digest(directory/item.archive,lambda:False)==item.sha256 for item in release.files)
+        if release.container:
+            from basicx_workload.spx_container import SPXContainer
+
+            model = release.model_path(directory)
+            if model.stat().st_size != release.size or (release.source and _digest(model,lambda:False)!=release.sha256):
+                return False
+            with SPXContainer(model, library=_container_library(root)) as opened:
+                return (opened.content_root == ready['content_root'] and
+                        (not release.source or (ready.get('source')==release.source and
+                                               ready.get('profile')==release.profile)))
+        return (_model_files(directory) and
                 all((directory/name).stat().st_size == size for name, size in ready['files'].items()))
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return False
 
 
 def find_model(root):
-    """Resolve a completed download or a user-provided offline model directory."""
+    """Resolve a completed download or a user-provided offline model."""
     embedded = root/'Assets'/'Model'
-    if _model_files(embedded):
+    bundled = embedded.with_suffix('.spx')
+    if bundled.is_file() and not (root/'Assets'/MANIFEST).is_file():
+        return bundled
+    if _model_files(embedded) and not (root/'Assets'/MANIFEST).is_file():
         return embedded
     release = _load_release(root)
     directory = _cache_root()/release.directory
-    if not _cached(directory, release):
+    if not _cached(directory, release, root):
         raise FileNotFoundError('模型下载还未完成')
-    return directory
+    return release.model_path(directory)
 
 
 def _check_cancelled(cancelled):
@@ -224,20 +467,25 @@ def _extract(partial, destination, expected, status, cancelled):
         return {info.filename: info.file_size for info in infos}
 
 
-def ensure_model(root, status=lambda _message: None, cancelled=lambda: False):
-    try:
-        return find_model(root)
-    except FileNotFoundError:
-        release = _load_release(root)
+def ensure_model(root, status=lambda _message: None, cancelled=lambda: False, *, release=None):
+    if release is None:
+        try:
+            return find_model(root)
+        except FileNotFoundError:
+            release = _load_release(root)
     cache = _cache_root()
     cache.mkdir(parents=True, exist_ok=True)
     destination = cache/release.directory
     with _cache_lock(cache/(release.directory + '.lock'), status, cancelled):
-        if _cached(destination, release):
-            return destination
-        partial = cache/(release.directory + '.zip.part')
+        if _cached(destination, release, root):
+            return release.model_path(destination)
+        if isinstance(release,OfficialRelease):
+            return _install_official(cache,destination,release,status,cancelled)
+        extension = '.spx' if release.container else '.zip'
+        partial = cache/(release.directory + extension + '.part')
         saved = partial.stat().st_size if partial.exists() else 0
-        needed = release.expanded_size + max(0, release.size - min(saved, release.size)) + (64 << 20)
+        unpack_bytes = 0 if release.container else release.expanded_size
+        needed = unpack_bytes + max(0, release.size - min(saved, release.size)) + (64 << 20)
         if disk_usage(cache).free < needed:
             raise RuntimeError(f'模型缓存磁盘至少还需要 {needed / 1e9:.1f} GB 可用空间')
         _fetch(release, partial, status, cancelled)
@@ -248,12 +496,34 @@ def ensure_model(root, status=lambda _message: None, cancelled=lambda: False):
         with TemporaryDirectory(prefix='lumine-model-', dir=cache) as stage:
             staged = Path(stage)/'Model'
             staged.mkdir()
-            files = _extract(partial, staged, release.expanded_size, status, cancelled)
-            ready = {'archive_sha256': release.sha256, 'files': files}
+            ready = {'archive_sha256': release.sha256}
+            if release.container:
+                from basicx_workload.spx_model_assets import PackedSPXModel
+
+                with PackedSPXModel(partial, library=_container_library(root)) as opened:
+                    if release.source and (
+                            opened.source_manifest.get('source_index_sha256')!=release.source or
+                            opened.source_manifest.get('quantization')!=release.profile):
+                        raise ValueError('模型来源或量化版本与发行清单不符')
+                    if release.source:
+                        ready.update(source=release.source,profile=release.profile)
+                    ready['content_root'] = opened.container.content_root
+                    for name in REQUIRED-{'spx-weights.json'}:
+                        opened.model_file(name)
+            else:
+                ready['files'] = _extract(partial, staged, release.expanded_size, status, cancelled)
             (staged/READY_FILE).write_text(json.dumps(ready), encoding='utf-8')
             _check_cancelled(cancelled)
             if destination.exists():
                 destination.replace(cache/(f'{release.directory}.damaged-{uuid4().hex[:8]}'))
-            staged.replace(destination)
+            staged_model = release.model_path(staged)
+            if release.container:
+                partial.replace(staged_model)
+            try:
+                staged.replace(destination)
+            except OSError:
+                if release.container and staged_model.is_file():
+                    staged_model.replace(partial)
+                raise
         partial.unlink(missing_ok=True)
-        return destination
+        return release.model_path(destination)

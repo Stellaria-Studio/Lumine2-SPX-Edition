@@ -5,6 +5,7 @@ from ctypes import wintypes as W
 import os
 from pathlib import Path
 from queue import Empty, SimpleQueue
+from threading import Event, Thread
 import traceback
 
 import psutil
@@ -17,10 +18,10 @@ from basicx_workload.live_settings import LiveSettings
 from basicx_workload.window_overlay import OwnerDraw, WindowOutputOverlay
 from .desktop_api import (FAILED, READY, STOPPED, THINKING_COMPLETE, THINKING_STREAMING,
                           Options, Snapshot, install_root, sdk_library, verify_window)
-from .model_store import find_model
+from .model_store import LABELS, MANIFEST, choices, install_choice, probe_device
 
 
-TITLE = 'Lumine 2 SPX Edition'
+TITLE = 'Lumine 2 SPX Edition    ·    0B01'
 PROMPT, SETTINGS = 0x8001, 0x8002
 OBSERVATION_HEIGHTS = (0,360,720)
 TEXT, MUTED, MINT = (234,237,244),(157,166,184),(172,233,215)
@@ -97,7 +98,12 @@ class Desktop:
         self.last_snapshot = None
         self.action_sequence = self.thinking_sequence = 0
         self.terminal = False
-        self.settings_registered = False
+        self.settings_registered = self.models_registered = False
+        self.models = None
+        self.model_ready = False
+        self.remote_config = None
+        self.remote_busy = False
+        self.remote_events = SimpleQueue()
 
     def add_window(self, name, title, procedure, size, *, secondary=False, register=True):
         if register:
@@ -134,9 +140,10 @@ class Desktop:
         return hwnd
 
     def run(self):
-        self.picker = self.add_window('Lumine2SPX.Picker',TITLE,self.picker_event,(720,532))
-        self.control(self.picker,'STATIC','选择要捕获的窗口',(30,25,640,42),font=self.heading)
-        self.control(self.picker,'STATIC','选择一个游戏窗口，随后在左下角向模型发送任务。',(31,78,640,24))
+        self.picker = self.add_window('Lumine2SPX.Picker',TITLE,self.picker_event,(720,570))
+        self.connection_menu()
+        self.control(self.picker,'STATIC','选择游戏窗口',(30,25,640,42),font=self.heading)
+        self.control(self.picker,'STATIC','本机运行或通过「连接」使用已配对的局域网服务器。',(31,78,640,24))
         self.listbox = self.control(self.picker,'LISTBOX','',(30,124,644,235),ident=10,
                                     style=con.LBS_NOTIFY|con.LBS_NOINTEGRALHEIGHT|con.WS_VSCROLL|con.WS_TABSTOP|
                                           con.LBS_OWNERDRAWFIXED|con.LBS_HASSTRINGS)
@@ -145,22 +152,25 @@ class Desktop:
         self.control(self.picker,'BUTTON','模型设置',(115,381,96,38),ident=15,style=con.WS_TABSTOP)
         self.toggle_button = self.control(self.picker,'BUTTON','暂停 / 恢复',(220,381,100,38),ident=14,style=con.WS_TABSTOP)
         self.stop_button = self.control(self.picker,'BUTTON','结束捕获',(329,381,98,38),ident=13,style=con.WS_TABSTOP)
+        self.control(self.picker,'BUTTON','模型',(435,381,66,38),ident=16,style=con.WS_TABSTOP)
         self.attach_button = self.control(self.picker,'BUTTON','捕获所选窗口',(510,381,164,38),ident=12,
                                          style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
         self.status = self.control(self.picker,'STATIC','',(31,432,640,22),font=self.caption)
-        self.control(self.picker,'STATIC','Powered by BasicX',(31,473,255,19),font=self.caption)
+        self.control(self.picker,'STATIC','Powered by BasicX 1 UltraFast   ·   SPX 3',(31,473,365,19),font=self.caption)
         self.control(self.picker,'STATIC','Stellaria Studio',(474,473,200,19),style=con.SS_RIGHT,font=self.caption)
         if not user32.SetTimer(self.picker,1,80,None):
             raise RuntimeError('无法启动捕获状态计时器')
         self.refresh()
-        try:
-            find_model(install_root())
-        except (OSError,ValueError,TypeError):
-            self.report('首次提交任务时自动下载模型')
-        else:
-            self.report('F10 暂停或恢复任务')
+        self.model_ready = not (install_root()/'Assets'/MANIFEST).is_file()
+        self.report('F10 暂停或恢复任务' if self.model_ready else '请先选择模型')
         gui.ShowWindow(self.picker,con.SW_SHOWNORMAL)
         gui.SetFocus(self.listbox)
+        if not self.model_ready:
+            result = gui.MessageBox(self.picker,'选择推理设备\n\n是    本机推理，选择模型或复用已有缓存。\n否    局域网，导入配对文件进行单帧预览。\n取消    先浏览服务器和窗口。',TITLE,con.MB_YESNOCANCEL)
+            if result==con.IDYES:
+                self.open_models()
+            elif result==con.IDNO:
+                self.network('connect')
         try:
             message = W.MSG()
             while (result := gui.GetMessage(None,0,0))[0] > 0:
@@ -175,12 +185,14 @@ class Desktop:
         native_message.hWnd,native_message.message = hwnd,message
         native_message.wParam,native_message.lParam = wparam,lparam
         native_message.time,native_message.pt = when,W.POINT(*point)
+        if self.models and user32.IsDialogMessageW(W.HWND(self.models),C.byref(native_message)):
+            return
         if self.settings and user32.IsDialogMessageW(W.HWND(self.settings),C.byref(native_message)):
             return
         if message==con.WM_KEYDOWN and wparam==con.VK_RETURN and hwnd==self.listbox:
             self.attach()
             return
-        if not self.settings and user32.IsDialogMessageW(W.HWND(self.picker),C.byref(native_message)):
+        if not self.models and not self.settings and user32.IsDialogMessageW(W.HWND(self.picker),C.byref(native_message)):
             return
         gui.TranslateMessage(msg)
         gui.DispatchMessage(msg)
@@ -256,7 +268,133 @@ class Desktop:
                          options.observation_height,options.capture_cursor)
         return self.sdk.bx_live_set_options(self.session,C.byref(packet))==0
 
+    def connection_menu(self):
+        menu = gui.CreateMenu()
+        connection = gui.CreatePopupMenu()
+        for ident,label in ((20,'本机推理'),(21,'连接已配对的服务器…'),(22,'发现局域网服务器')):
+            gui.AppendMenu(connection,con.MF_STRING,ident,label)
+        gui.AppendMenu(menu,con.MF_POPUP,connection,'连接')
+        for ident,label in ((16,'模型管理'),(15,'设置'),(23,'帮助')):
+            gui.AppendMenu(menu,con.MF_STRING,ident,label)
+        gui.SetMenu(self.picker,menu)
+        gui.DrawMenuBar(self.picker)
+
+    def network(self, operation):
+        if self.models or self.session or self.remote_busy:
+            self.report('请先完成当前操作或结束捕获。')
+            return
+        if operation=='connect':
+            try:
+                name,_,_ = gui.GetOpenFileNameW(hwndOwner=self.picker,Title='选择从服务器安全取得的 client.json',
+                    Filter='BasicX client\0client.json\0\0',Flags=con.OFN_FILEMUSTEXIST|con.OFN_NOCHANGEDIR)
+            except Exception as error:
+                self.report('未选择配对文件。')
+                return
+            config = Path(name)
+            if config.name!='client.json':
+                self.report('请选择配对目录中的 client.json。')
+                return
+        else:
+            config = self.remote_config
+        if operation=='frame':
+            index = gui.SendMessage(self.listbox,con.LB_GETCURSEL,0,0)
+            if not 0<=index<len(self.entries):
+                return
+            window,pid,name,_ = self.entries[index]
+            if gui.MessageBox(self.picker,'将所选窗口的一帧图像发送给已配对的服务器？仅显示结果，不发送键鼠输入。',
+                              TITLE,con.MB_YESNO|con.MB_DEFBUTTON2)!=con.IDYES:
+                return
+        self.remote_busy = True
+        self.report('正在搜索…' if operation=='discover' else '正在连接服务器…')
+        def work():
+            import json
+            import uuid
+            from time import perf_counter
+            client = None
+            try:
+                from .pair import connect
+                if operation=='discover':
+                    from basicx_workload.paired_service import discover
+                    from socket import AF_INET
+                    from ipaddress import IPv4Address
+                    ips = {addr.address for group in psutil.net_if_addrs().values() for addr in group
+                           if addr.family==AF_INET and IPv4Address(addr.address).is_private and
+                           not IPv4Address(addr.address).is_loopback}
+                    rows = set()
+                    for ip in sorted(ips)[:8]:
+                        try:
+                            rows.update(f"{s['instance']}   {s['host']}:{s['port']}" for s in discover(ip,seconds=1.))
+                        except (ValueError,OSError):
+                            continue
+                    self.remote_events.put(('discovered','\n'.join(sorted(rows)) or '未发现可用的服务。'))
+                    return
+                client = connect(config)
+                t0 = perf_counter()
+                health = client.reconnect()
+                connected = perf_counter()
+                if operation=='connect':
+                    self.remote_events.put(('connected',(config,health,round((connected-t0)*1000))))
+                    return
+                import base64
+                import cv2
+                from basicx_workload.window_capture import WindowCapture
+                verify_window(window,pid)
+                with WindowCapture(window,install_root()/'Assets'/'Native'/'Stellaria_BasicX_WindowCapture.dll') as capture:
+                    pixels,stamp = capture.read(1900)
+                    ok,png = cv2.imencode('.png',pixels,[cv2.IMWRITE_PNG_COMPRESSION,1])
+                    if not ok:
+                        raise ValueError('无法编码画面')
+                verify_window(window,pid)
+                url = 'data:image/png;base64,'+base64.b64encode(png).decode()
+                packet = dict(max_tokens=65,messages=[dict(role='system',content='Observe the frame.'),
+                    dict(role='user',content=[dict(type='image_url',image_url=dict(url=url))])])
+                sent = perf_counter()
+                answer = client.submit('/v1/chat/completions',json.dumps(packet).encode(),identity=uuid.uuid4().hex)
+                body = json.loads(answer.read())
+                if answer.status!=200:
+                    raise ValueError('服务暂不可用或繁忙，请重新提交新画面。')
+                finished = perf_counter()
+                service = float(body['_latency_ms'])
+                network = max(0.,(finished-sent)*1000-service)
+                status = '已过期' if (finished-stamp)*1000>self.options.deadline_ms else '仅预览'
+                info = f'服务含排队 {service:.0f} ms   ·   传输及编码 {network:.0f} ms   ·   {status}'
+                self.remote_events.put(('frame',(info,body['choices'][0]['message']['content'][:500])))
+            except Exception as error:
+                self.remote_events.put(('error',str(error)[:128]))
+            finally:
+                if client:
+                    client.close()
+        Thread(target=work,daemon=True).start()
+
+    def network_progress(self):
+        try:
+            kind,value = self.remote_events.get_nowait()
+        except Empty:
+            return
+        self.remote_busy = False
+        if kind=='connected':
+            self.remote_config,health,ms = value
+            gui.SetWindowText(self.attach_button,'发送单帧预览')
+            self.report(f"LAN   ·   {health['engine']}   ·   上下文 {health['max_len']:,}   ·   握手 {ms} ms")
+        elif kind=='frame':
+            self.report(value[0])
+            gui.MessageBox(self.picker,value[1],value[0],con.MB_OK)
+        elif kind=='discovered':
+            self.report('选择“连接已配对的服务器”并导入对应的 client.json。')
+            gui.MessageBox(self.picker,value,'局域网服务 · 发现结果尚未验证',con.MB_OK)
+        else:
+            self.report('连接失败，未重放请求。'+value)
+
+
     def attach(self):
+        if self.remote_busy:
+            return
+        if self.remote_config:
+            self.network('frame')
+            return
+        if not self.model_ready or self.models:
+            self.open_models()
+            return
         index = gui.SendMessage(self.listbox,con.LB_GETCURSEL,0,0)
         if not 0<=index<len(self.entries):
             return
@@ -400,7 +538,19 @@ class Desktop:
     def picker_event(self, hwnd, message, wp, lp):
         if message==con.WM_COMMAND:
             control, code = wp&0xFFFF,(wp>>16)&0xFFFF
-            if control==11:
+            if control==20 and not self.remote_busy:
+                self.remote_config = None
+                gui.SetWindowText(self.attach_button,'捕获所选窗口')
+                self.report('本机推理')
+                if not self.model_ready:
+                    self.open_models()
+            elif control==21:
+                self.network('connect')
+            elif control==22:
+                self.network('discover')
+            elif control==23:
+                gui.MessageBox(hwnd,'本机模式用 F10 暂停或恢复。LAN 预览仅在确认后向已配对服务器发送一帧，不执行输入。',TITLE,con.MB_OK)
+            elif control==11:
                 self.refresh()
             elif control==12 or (control==10 and code==con.LBN_DBLCLK):
                 self.attach()
@@ -409,6 +559,8 @@ class Desktop:
                 self.report('已结束捕获')
             elif control==14:
                 self.toggle()
+            elif control==16:
+                self.open_models()
             elif control==15:
                 self.open_settings()
         elif message==con.WM_DRAWITEM:
@@ -416,6 +568,8 @@ class Desktop:
         elif message in (con.WM_CTLCOLORSTATIC,con.WM_CTLCOLORLISTBOX):
             return self.control_color(message,wp)
         elif message==con.WM_TIMER and wp==1:
+            self.network_progress()
+            self.model_progress()
             self.poll()
         elif message==con.WM_HOTKEY and wp==1:
             self.toggle()
@@ -424,6 +578,10 @@ class Desktop:
         elif message==SETTINGS and wp==self.generation and self.session:
             self.open_settings()
         elif message==con.WM_CLOSE:
+            if self.models:
+                gui.SendMessage(self.models,con.WM_CLOSE,0,0)
+                if self.models:
+                    return 0
             user32.KillTimer(hwnd,1)
             self.detach()
             gui.DestroyWindow(hwnd)
@@ -432,6 +590,127 @@ class Desktop:
         else:
             return gui.DefWindowProc(hwnd,message,wp,lp)
         return 0
+
+    def open_models(self):
+        if self.remote_config or self.remote_busy:
+            self.report('LAN 模式请在服务器端选择和下载模型。')
+            return
+        if self.session:
+            self.report('请先结束当前捕获，再切换模型。')
+            return
+        if self.models:
+            gui.SetForegroundWindow(self.models)
+            return
+        self.models = self.add_window('Lumine2SPX.Models',f'{TITLE} · 选择模型',self.model_event,
+                                      (556,358),secondary=True,register=not self.models_registered)
+        self.models_registered = True
+        self.control(self.models,'STATIC','选择模型',(24,15,480,42),font=self.heading)
+        self.device_label = self.control(self.models,'STATIC','正在检测设备…',(25,68,484,27))
+        self.model_field = self.control(self.models,'COMBOBOX','',(24,108,488,168),ident=19,
+                                        style=con.CBS_DROPDOWNLIST|con.WS_TABSTOP|con.WS_VSCROLL)
+        self.progress = self.control(self.models,'STATIC','',(25,159,484,74),font=self.caption)
+        self.control(self.models,'BUTTON','取消',(262,247,88,38),ident=con.IDCANCEL,style=con.WS_TABSTOP)
+        self.download = self.control(self.models,'BUTTON','下载并使用',(362,247,150,38),
+                                     ident=con.IDOK,style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
+        gui.EnableWindow(self.download,False)
+        gui.EnableWindow(self.picker,False)
+        gui.ShowWindow(self.models,con.SW_SHOWNORMAL)
+        gui.SetFocus(self.model_field)
+        self.model_jobs = SimpleQueue()
+        self.model_options = []
+        self.cancel_download = None
+        queue = self.model_jobs
+
+        def detect():
+            try:
+                device = probe_device()
+                queue.put(('choices',(device,choices(install_root(),device))))
+            except Exception as problem:
+                queue.put(('failure',str(problem)))
+
+        Thread(target=detect,daemon=True).start()
+
+    def model_selection(self):
+        index = gui.SendMessage(self.model_field,con.CB_GETCURSEL,0,0)
+        key,reason,allowed = (self.model_options[index] if 0<=index<len(self.model_options)
+                              else (None,'请先选择模型',False))
+        gui.EnableWindow(self.download,allowed and self.cancel_download is None)
+        gui.SetWindowText(self.progress,'已安装的版本会直接校验并复用。首次下载支持断点续传。'
+                          if allowed else reason)
+        return key if allowed else None
+
+    def model_progress(self):
+        while self.models and not self.model_jobs.empty():
+            kind,data = self.model_jobs.get_nowait()
+            if kind=='choices':
+                self.device,self.model_options = data
+                gui.SetWindowText(self.device_label,self.device[0])
+                recommended = next((i for i,row in enumerate(self.model_options) if row[2]),-1)
+                for i,(key,reason,_) in enumerate(self.model_options):
+                    prefix = '推荐  ·  ' if i==recommended else ''
+                    item = f'{prefix}{LABELS[key]}    {reason}'
+                    gui.SendMessage(self.model_field,con.CB_ADDSTRING,0,item)
+                gui.SendMessage(self.model_field,con.CB_SETCURSEL,max(0,recommended),0)
+                self.model_selection()
+            elif kind=='progress':
+                gui.SetWindowText(self.progress,data)
+            elif kind=='failure':
+                self.cancel_download = None
+                gui.EnableWindow(self.model_field,True)
+                self.model_selection()
+                gui.SetWindowText(self.progress,data)
+            else:
+                self.cancel_download = None
+                self.model_ready = True
+                self.report(f'{LABELS[data]} 已就绪  ·  F10 暂停或恢复任务')
+                gui.DestroyWindow(self.models)
+
+    def model_event(self, hwnd, message, wp, lp):
+        if message==con.WM_DRAWITEM:
+            return self.draw_control(wp,lp)
+        if message in (con.WM_CTLCOLORSTATIC,con.WM_CTLCOLORLISTBOX):
+            return self.control_color(message,wp)
+        if message==con.WM_COMMAND and wp&0xffff==19 and wp>>16==con.CBN_SELCHANGE:
+            self.model_selection()
+        elif message==con.WM_COMMAND and wp&0xffff==con.IDOK:
+            if self.cancel_download:
+                return 0
+            key = self.model_selection()
+            if not key:
+                return 0
+            stop = self.cancel_download = Event()
+            queue = self.model_jobs
+            gui.EnableWindow(self.download,False)
+            gui.EnableWindow(self.model_field,False)
+            gui.SetWindowText(self.progress,'正在检查本地文件…')
+
+            def download():
+                try:
+                    install_choice(install_root(),key,self.device,
+                                   lambda text:queue.put(('progress',text)),stop.is_set)
+                    queue.put(('ready',key))
+                except Exception as problem:
+                    queue.put(('failure',str(problem)))
+
+            Thread(target=download,daemon=True).start()
+        elif message==con.WM_CLOSE or message==con.WM_COMMAND and wp&0xffff==con.IDCANCEL:
+            if self.cancel_download:
+                self.cancel_download.set()
+                gui.SetWindowText(self.progress,'正在停止下载…')
+            else:
+                gui.DestroyWindow(hwnd)
+        elif message==con.WM_DESTROY:
+            self.models = None
+            if gui.IsWindow(self.picker):
+                gui.EnableWindow(self.picker,True)
+                try:
+                    gui.SetForegroundWindow(self.picker)
+                except gui.error:
+                    pass
+        else:
+            return gui.DefWindowProc(hwnd,message,wp,lp)
+        return 0
+
 
     def open_settings(self):
         if self.settings:

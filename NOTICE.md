@@ -15,3 +15,6 @@ The Windows v0.1.2 package also includes two calibrated MTP draft tensors under 
 - The NVIDIA binary runtime components are provided for use within this application and are governed by their accompanying terms. All NVIDIA notices and restrictions apply to those components. [NVIDIA CUDA 13.1 license](https://docs.nvidia.com/cuda/archive/13.1.0/eula/index.html)
 
 Games and their content belong to their respective owners.
+
+## 0B01
+The b1 Windows runtime includes two calibrated MXFP4 draft replacements from the same upstream model under Apache-2.0. The server and desktop distributions retain the licenses of the libraries they bundle. The public Backend SDK headers, example and conformance tool are under Apache-2.0. The closed BasicX implementation is not part of the source distribution.
