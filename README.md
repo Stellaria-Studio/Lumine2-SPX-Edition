@@ -33,7 +33,7 @@ SM89 has Linux development results with b2. A supported Windows SM89 pack is not
 1. Extract a complete package to a writable directory. Keep its Runtime and Assets layout. No separate Python, PyTorch or build tools are needed for the service.
 2. **Windows desktop**. Launch `Lumine 2 SPX Edition.exe`, select 本机推理 and choose MP3.5b1. The first run obtains the pinned [GPU runtime](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/v0.1.0/Lumine2-SPX-Edition-v0.1.0-Windows-GPU-Runtime.zip), Triton and model. Select a permitted game window. Use F10 to pause. See [Windows setup](WINDOWS.md).
 3. **Windows server**. Open `Start-BasicX-Inference.cmd`. To change models use `Start-BasicX-Inference.cmd --list-models` followed by `--model MP3.5b1` or `--model MP3.5a`. The previous verified selection persists.
-4. **Mac server**. Open `Start.command` on macOS 26. See [Metal setup and limits](METAL.md). The package has no Apple notarization.
+4. **Mac server**. Open `Start.command` on Apple Silicon. The deployment target is macOS 26. Testing used macOS 27.2.1. See [Metal setup and limits](METAL.md). The package has no Apple notarization.
 5. Wait for a successful `GET /health` on 127.0.0.1 port 8765. To test an image use [observe.py](sdk/observe.py). Do not expose plain HTTP to a network.
 
 ## Local and paired mode
@@ -42,7 +42,7 @@ Local capture and execution stay on Windows. For LAN use, create the private pai
 
 ## Performance and model choice
 
-The RTX 5070 development candidate measured 279.65 ms prefill and 136.65 generated tokens/s on a 720p replay. Live services process a different request, including protocol and output handling. The packaged Metal service took over 22 seconds per test frame. See [the full protocol](BENCHMARKS.md) before comparing.
+The RTX 5070 development candidate measured 279.65 ms prefill and 136.65 generated tokens/s on a 720p replay. Live services process a different request, including protocol and output handling. The packaged Metal service took 24.10 s and 21.00 s for two independent observations with 20 output tokens each. See [the full protocol](BENCHMARKS.md) before comparing.
 
 SPX MP searches across model quality, hardware capabilities, execution cost and resource budgets. [MP3.5b1](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition/resolve/main/Lumine2-SPX-MP3.5b1.spx) favours Blackwell FP4. [MP3.5b2](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition/resolve/main/Lumine2-SPX-MP3.5b2.spx) increases regular INT3 coverage. [Official weights](https://huggingface.co/LumineResearch/Lumine2) remain a separate upstream option. The development SASH Hybrid run has no verified portable route in this release. BasicX retains the Hybrid (Native-First) and Bypass vocabulary. No separate all-native mode is exposed.
 

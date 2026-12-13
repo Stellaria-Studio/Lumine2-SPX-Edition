@@ -4,7 +4,7 @@
 
 [下载与校验](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/0B01) · [权重](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition) · [实测口径](BENCHMARKS.md) · [量化质量](QUANTIZATION-QUALITY.md) · [English](README.md)
 
-> **Metal 服务可能出现异常，效率无法满足实时需求。** M4 Pro 的两张测试图都出现了重复输出。仅建议用于接口联调，不应将输出用于键鼠控制。
+> **Metal 服务可能出现异常，效率无法满足实时需求。** M4 Pro 的两张测试图都出现了重复输出。两次独立的 720p 请求各生成 20 个 token，分别耗时 24.10 秒和 21.00 秒。仅建议用于接口联调，不应将输出用于键鼠控制。
 
 ## 选择版本
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | RTX 5070 · Windows x64 | 桌面版或独立 Server，MP3.5b1 | 本机捕获、推理和输入。配套运行包包含两个校准过的 Draft 张量。 |
 | 无本地模型的 Windows 设备 | 桌面版，选择 LAN | 向已配对服务器提交单帧并显示结果。客户端无需下载权重。 |
-| M4 Pro · macOS 26 | 实验版 Server，MP3.5b2 | 单次 8,192 个位置，独立请求，不保留滚动历史。M5 只有研发数据。 |
+| M4 Pro · 实测 macOS 27.2.1 | 实验版 Server，MP3.5b2 | 单次 8,192 个位置，独立请求，不保留滚动历史。M5 只有研发数据。 |
 | RTX 4090 · SM89 | b2 权重和研发结果 | 尚未提供通过验收的 Windows 运行包。SM86 也未通过真机验证。 |
 | ROCm 等其他平台 | Backend SDK | 供开发后端，应用暂不加载第三方插件。 |
 

@@ -4,7 +4,7 @@
 
 **实验功能，服务可能出现异常，性能无法满足实时性需求。** 在 M4 Pro 测试中出现了重复输出，仅用于单帧推理和接口验证。请勿将结果直接用于键鼠控制。
 
-Use Apple Silicon with macOS 26 and ample unified memory. M4 Pro with 48 GB was tested. M5 has prior research data only. Allow 12 GB of free disk for download and staging. Extract the whole archive. No external Python, PyTorch or Xcode installation is needed. Check the SHA-256 before opening. This is an ad hoc signed development build without Apple notarization. Managed systems may block it.
+Use Apple Silicon with macOS 26 and ample unified memory. M4 Pro with 48 GB on macOS 27.2.1 was tested. The macOS 26 deployment target has no separate hardware run. M5 has prior research data only. Allow 12 GB of free disk for download and staging. Extract the whole archive. No external Python, PyTorch or Xcode installation is needed. Check the SHA-256 before opening. This is an ad hoc signed development build without Apple notarization. Managed systems may block it.
 
 1. Open **Start.command**. First launch downloads MP3.5b2 into your user cache. To use a verified offline copy, run `./Start.command --model-file "/absolute/path/Lumine2-SPX-MP3.5b2.spx"`.
 2. Wait for **Ready** before using `curl http://127.0.0.1:8765/health`. Stop the foreground service with Control-C.
