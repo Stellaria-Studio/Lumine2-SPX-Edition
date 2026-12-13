@@ -6,11 +6,13 @@ These are engineering measurements and release checks with different workloads. 
 
 | Package | Input and interface | Output | Observed wall time |
 |---|---|---|---|
-| Windows x64, RTX 5070, b1 plus two draft replacements | Local HTTP, alternating 720p PNGs, 891 prompt tokens | 6 × 65 | First 6,001.67 ms. Median of the next five 1,044.33 ms |
+| Windows x64 Server ZIP · RTX 5070 | Clean extraction, fresh JIT cache, 887 then 891 prompt tokens | 65 then 19 | Health after 25.58 s. First request 31,304.42 ms, second 512.02 ms |
+| Windows x64 desktop ZIP · RTX 5070 | Built-in server in clean extraction, fresh JIT cache, 887 then 891 prompt tokens | 65 then 65 | Health after 24.19 s. First request 31,109.71 ms, second 882.72 ms |
+| Windows staging · RTX 5070, b1 plus two draft replacements | Local HTTP, alternating 720p PNGs, 891 prompt tokens | 6 × 65 | First 6,001.67 ms. Median of the next five 1,044.33 ms |
 | Windows, same server | Pinned TLS on loopback, 720p | 65-token cap | 4,748.34 ms server time on first request |
 | macOS arm64, M4 Pro 48 GB, b2 | Cleanly unpacked server, local HTTP, 720p, 916 prompt tokens | 2 × 20 | 22,585.87 and 22,297.82 ms |
 
-The Windows timings use the staged runtime before final archive sealing. They include upload, parsing and generation but exclude model initialization. Reported server time excludes client transmission. Separate paired health and image submissions worked on Windows and Metal. These are loopback TLS checks, not measurements across a physical LAN. The Metal service generated repeated zeros in both checks. Never use that output to drive input. No visual or gameplay acceptance was performed.
+Both Windows ZIPs were checked after extraction against their manifests, including the separately supplied GPU libraries. The tests reused verified weight and dependency caches. The model and dependency download time is excluded. Health time starts at process launch. Client request times include submission, parsing, initial kernel compilation when required and generation. The desktop ZIP test used its server API, without game input. The variation in response length means the second requests do not establish a relative performance ranking. The six-request staging run used an existing compilation cache. Reported server time excludes client transmission. Separate paired health and image submissions worked on Windows and Metal. These are loopback TLS checks, not measurements across a physical LAN. The Metal service generated repeated zeros in both checks. Never use that output to drive input. No visual or gameplay acceptance was performed.
 
 ## Development replays
 
