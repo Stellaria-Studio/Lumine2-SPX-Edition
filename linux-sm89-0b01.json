@@ -1,0 +1,3216 @@
+{
+  "archive_sha256": "c02bb092f792d3dbc527112b1bbcc2e07d7523f3dc4b129a69f58e1485881ee2",
+  "reference_sha256": "08eaf288b43789e0ce29d96c931c4feec0d7e760d3343a3f64587d31e2980806",
+  "device": "RTX 4090",
+  "scope": "D67 frozen device replay. One warmup, 20 timed 720p images. Restored synthetic history, max 20 outputs. Monitor traces include scheduler wait and load. Stable means low competing load, not exclusive hardware.",
+  "replays": {
+    "ada-Quiet67": {
+      "raw_sha256": "843f98c5386f85d76a2655ea8f3deb12ccc5672dc6e1564f53899b120079de7c",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 330.12713864445686,
+        "prefill_p95_ms": 348.43985363841057,
+        "committed_ms": 9.688215283676982,
+        "p95_committed_ms": 12.212861888110638,
+        "p50_ms": 554.8591334372759,
+        "p95_ms": 626.9412264227867,
+        "sampled_peak_bytes": 7554472216,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 103.21818526110091
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 330.12713864445686,
+          "prefill_p95_ms": 348.43985363841057,
+          "committed_ms": 9.688215283676982,
+          "p95_committed_ms": 12.212861888110638,
+          "p50_ms": 554.8591334372759,
+          "p95_ms": 626.9412264227867,
+          "sampled_peak_bytes": 7554472216,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 103.21818526110091
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms",
+          "p95_ms",
+          "decode_tps"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:00:07.839, 1477 MiB, 13 %, 2760 MHz, 113.25 W",
+        "2026/12/13 22:00:07.906, 1477 MiB, 13 %, 2760 MHz, 113.25 W",
+        "2026/12/13 22:00:09.913, 1477 MiB, 14 %, 2520 MHz, 90.89 W",
+        "2026/12/13 22:00:11.913, 1477 MiB, 14 %, 2520 MHz, 90.89 W",
+        "2026/12/13 22:00:13.913, 2328 MiB, 14 %, 2520 MHz, 92.26 W",
+        "2026/12/13 22:00:15.914, 2328 MiB, 18 %, 2520 MHz, 92.97 W",
+        "2026/12/13 22:00:17.914, 2400 MiB, 36 %, 2760 MHz, 110.96 W",
+        "2026/12/13 22:00:19.914, 3216 MiB, 7 %, 2760 MHz, 115.46 W",
+        "2026/12/13 22:00:21.915, 4300 MiB, 54 %, 2760 MHz, 112.31 W",
+        "2026/12/13 22:00:23.915, 5426 MiB, 44 %, 2760 MHz, 122.54 W",
+        "2026/12/13 22:00:25.915, 6484 MiB, 59 %, 2760 MHz, 121.16 W",
+        "2026/12/13 22:00:27.915, 7506 MiB, 54 %, 2760 MHz, 119.91 W",
+        "2026/12/13 22:00:29.916, 7388 MiB, 17 %, 2760 MHz, 170.04 W",
+        "2026/12/13 22:00:31.916, 8272 MiB, 97 %, 2745 MHz, 229.10 W",
+        "2026/12/13 22:00:33.917, 9240 MiB, 100 %, 2745 MHz, 329.05 W",
+        "2026/12/13 22:00:35.917, 9304 MiB, 98 %, 2745 MHz, 332.19 W",
+        "2026/12/13 22:00:37.917, 9312 MiB, 97 %, 2745 MHz, 328.00 W",
+        "2026/12/13 22:00:39.918, 9312 MiB, 99 %, 2745 MHz, 318.30 W",
+        "2026/12/13 22:00:41.918, 9832 MiB, 99 %, 2745 MHz, 324.21 W",
+        "2026/12/13 22:00:43.918, 9844 MiB, 28 %, 2745 MHz, 206.21 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2209.7497656941414,
+        "decode_ms": 708.9290395379066,
+        "wall_ms": 2952.771119773388
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.0977675318718,
+          "decode_ms": 149.50615912675858,
+          "wall_ms": 500.76647102832794
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 530.4005779325962,
+          "decode_ms": 230.01673445105553,
+          "wall_ms": 799.2088906466961
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.18800288438797,
+          "decode_ms": 146.90663293004036,
+          "wall_ms": 494.77313086390495
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.24377074837685,
+          "decode_ms": 231.27704486250877,
+          "wall_ms": 592.3498459160328
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.299223780632,
+          "decode_ms": 149.93146061897278,
+          "wall_ms": 499.4378946721554
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 315.02657383680344,
+          "decode_ms": 223.8323576748371,
+          "wall_ms": 573.8703086972237
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.9807761013508,
+          "decode_ms": 150.77974274754524,
+          "wall_ms": 507.3577091097832
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.1296732723713,
+          "decode_ms": 232.87463560700417,
+          "wall_ms": 582.689493894577
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 325.39089396595955,
+          "decode_ms": 151.187252253294,
+          "wall_ms": 511.4824026823044
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.9837336540222,
+          "decode_ms": 224.03791174292564,
+          "wall_ms": 576.593741774559
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 336.1317068338394,
+          "decode_ms": 148.05155619978905,
+          "wall_ms": 520.2733017504215
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 332.51503482460976,
+          "decode_ms": 244.4857321679592,
+          "wall_ms": 610.7896938920021
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 343.43450143933296,
+          "decode_ms": 158.2733653485775,
+          "wall_ms": 535.8479581773281
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 329.1061744093895,
+          "decode_ms": 241.91205203533173,
+          "wall_ms": 604.7026291489601
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 342.232309281826,
+          "decode_ms": 154.14459258317947,
+          "wall_ms": 534.1348759829998
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 348.43985363841057,
+          "decode_ms": 244.25723776221275,
+          "wall_ms": 626.9412264227867
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 331.14810287952423,
+          "decode_ms": 148.80430325865746,
+          "wall_ms": 516.8657340109348
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 332.34481886029243,
+          "decode_ms": 243.9757063984871,
+          "wall_ms": 609.7668297588825
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 337.7963751554489,
+          "decode_ms": 159.33074802160263,
+          "wall_ms": 533.9959040284157
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 341.4745628833771,
+          "decode_ms": 241.7008876800537,
+          "wall_ms": 616.8124936521053
+        }
+      ]
+    },
+    "ada-Window": {
+      "raw_sha256": "a4de26da38606828adf3609a2fff991407f9fb3eb40235ffb776674e67b906fc",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 369.3068288266659,
+        "prefill_p95_ms": 386.16150990128517,
+        "committed_ms": 10.907829171046615,
+        "p95_committed_ms": 13.47654927521944,
+        "p50_ms": 630.1352437585592,
+        "p95_ms": 684.7523078322411,
+        "sampled_peak_bytes": 7555914888,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 91.67726999744067
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 369.3068288266659,
+          "prefill_p95_ms": 386.16150990128517,
+          "committed_ms": 10.907829171046615,
+          "p95_committed_ms": 13.47654927521944,
+          "p50_ms": 630.1352437585592,
+          "p95_ms": 684.7523078322411,
+          "sampled_peak_bytes": 7555914888,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 91.67726999744067
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms",
+          "p95_ms",
+          "decode_tps"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:01:00.342, 1988 MiB, 16 %, 2760 MHz, 114.85 W",
+        "2026/12/13 22:01:02.348, 1988 MiB, 14 %, 2760 MHz, 121.38 W",
+        "2026/12/13 22:01:04.348, 1988 MiB, 18 %, 2760 MHz, 118.81 W",
+        "2026/12/13 22:01:06.349, 1988 MiB, 13 %, 2760 MHz, 119.58 W",
+        "2026/12/13 22:01:08.349, 1988 MiB, 54 %, 2760 MHz, 114.23 W",
+        "2026/12/13 22:01:10.349, 1988 MiB, 38 %, 2760 MHz, 119.85 W",
+        "2026/12/13 22:01:12.350, 1988 MiB, 22 %, 2760 MHz, 124.92 W",
+        "2026/12/13 22:01:14.350, 1868 MiB, 15 %, 2520 MHz, 106.97 W",
+        "2026/12/13 22:01:16.350, 2416 MiB, 35 %, 2520 MHz, 92.92 W",
+        "2026/12/13 22:01:18.351, 2678 MiB, 27 %, 2520 MHz, 114.91 W",
+        "2026/12/13 22:01:20.351, 4038 MiB, 19 %, 2520 MHz, 93.67 W",
+        "2026/12/13 22:01:22.351, 5878 MiB, 48 %, 2760 MHz, 164.26 W",
+        "2026/12/13 22:01:24.352, 7912 MiB, 87 %, 2760 MHz, 170.14 W",
+        "2026/12/13 22:01:26.352, 8024 MiB, 75 %, 2760 MHz, 162.56 W",
+        "2026/12/13 22:01:28.353, 8418 MiB, 83 %, 2760 MHz, 202.78 W",
+        "2026/12/13 22:01:30.353, 9302 MiB, 100 %, 2745 MHz, 248.93 W",
+        "2026/12/13 22:01:32.353, 9810 MiB, 100 %, 2745 MHz, 311.39 W",
+        "2026/12/13 22:01:34.354, 9822 MiB, 96 %, 2745 MHz, 313.38 W",
+        "2026/12/13 22:01:36.354, 9830 MiB, 100 %, 2745 MHz, 328.01 W",
+        "2026/12/13 22:01:38.354, 9830 MiB, 100 %, 2745 MHz, 329.62 W",
+        "2026/12/13 22:01:40.355, 9838 MiB, 100 %, 2745 MHz, 326.65 W",
+        "2026/12/13 22:01:42.355, 10364 MiB, 98 %, 2745 MHz, 320.74 W",
+        "2026/12/13 22:01:44.355, 10364 MiB, 66 %, 2760 MHz, 151.63 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2303.5671152174473,
+        "decode_ms": 770.1743021607399,
+        "wall_ms": 3108.363416045904
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 375.4219226539135,
+          "decode_ms": 178.83316054940224,
+          "wall_ms": 593.846783041954
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 613.5700941085815,
+          "decode_ms": 269.5309855043888,
+          "wall_ms": 922.1947640180588
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 386.16150990128517,
+          "decode_ms": 173.8385111093521,
+          "wall_ms": 597.4439010024071
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 367.5052262842655,
+          "decode_ms": 266.40601083636284,
+          "wall_ms": 671.6825924813747
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 373.38002398610115,
+          "decode_ms": 165.11446982622147,
+          "wall_ms": 576.8141336739063
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 371.24718353152275,
+          "decode_ms": 263.98542150855064,
+          "wall_ms": 673.4046265482903
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 331.4397931098938,
+          "decode_ms": 177.11669579148293,
+          "wall_ms": 545.5632321536541
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 372.42095172405243,
+          "decode_ms": 263.5146826505661,
+          "wall_ms": 671.882439404726
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 367.8113780915737,
+          "decode_ms": 168.78454014658928,
+          "wall_ms": 573.185533285141
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 369.30951476097107,
+          "decode_ms": 258.8963285088539,
+          "wall_ms": 662.8265865147114
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 364.32551220059395,
+          "decode_ms": 170.64528539776802,
+          "wall_ms": 569.7488486766815
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 367.9513409733772,
+          "decode_ms": 262.0798535645008,
+          "wall_ms": 675.0390492379665
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 368.3263286948204,
+          "decode_ms": 168.80138590931892,
+          "wall_ms": 571.6056078672409
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 364.4864670932293,
+          "decode_ms": 266.10899344086647,
+          "wall_ms": 668.5305275022984
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 373.71208518743515,
+          "decode_ms": 164.2909310758114,
+          "wall_ms": 575.2816237509251
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 378.4685842692852,
+          "decode_ms": 270.94415575265884,
+          "wall_ms": 684.7523078322411
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 369.29408833384514,
+          "decode_ms": 172.02861234545708,
+          "wall_ms": 575.4138119518757
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 373.09038639068604,
+          "decode_ms": 267.27401837706566,
+          "wall_ms": 677.6096671819687
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 369.3041428923607,
+          "decode_ms": 166.49539023637772,
+          "wall_ms": 571.890652179718
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 364.0837222337723,
+          "decode_ms": 268.44223588705063,
+          "wall_ms": 666.7269878089428
+        }
+      ]
+    },
+    "controlQuiet": {
+      "raw_sha256": "166f7e6f4076120b1b9f8f6bcc218e2ac16d3d6705838e6d3e2017a146594d23",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 370.83781510591507,
+        "prefill_p95_ms": 377.9003620147705,
+        "committed_ms": 10.875331731513143,
+        "p95_committed_ms": 13.493201695382595,
+        "p50_ms": 623.3734898269176,
+        "p95_ms": 677.7970120310783,
+        "sampled_peak_bytes": 6275364070,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 91.95121810420993
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 370.83781510591507,
+          "prefill_p95_ms": 377.9003620147705,
+          "committed_ms": 10.875331731513143,
+          "p95_committed_ms": 13.493201695382595,
+          "p50_ms": 623.3734898269176,
+          "p95_ms": 677.7970120310783,
+          "sampled_peak_bytes": 6275364070,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 91.95121810420993
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms",
+          "p95_ms",
+          "decode_tps"
+        ],
+        "performance_passed": false
+      },
+      "trace": [],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2299.9126836657524,
+        "decode_ms": 786.6366989910603,
+        "wall_ms": 3120.7387894392014
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 368.6167486011982,
+          "decode_ms": 168.20326074957848,
+          "wall_ms": 573.2998140156269
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 374.804362654686,
+          "decode_ms": 266.7643167078495,
+          "wall_ms": 675.4118725657463
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 377.42360308766365,
+          "decode_ms": 177.12931707501411,
+          "wall_ms": 591.0648740828037
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 373.52632358670235,
+          "decode_ms": 264.53936100006104,
+          "wall_ms": 674.4259223341942
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 372.8170208632946,
+          "decode_ms": 172.40338772535324,
+          "wall_ms": 583.0809101462364
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 370.8062022924423,
+          "decode_ms": 269.8640339076519,
+          "wall_ms": 676.6072325408459
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 337.36181259155273,
+          "decode_ms": 148.80690723657608,
+          "wall_ms": 520.1583243906498
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 377.9003620147705,
+          "decode_ms": 262.6446299254894,
+          "wall_ms": 676.0137900710106
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 371.8792125582695,
+          "decode_ms": 164.60691764950752,
+          "wall_ms": 571.096558123827
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 363.5348752140999,
+          "decode_ms": 268.28789338469505,
+          "wall_ms": 666.2091463804245
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 370.8694279193878,
+          "decode_ms": 164.26939144730568,
+          "wall_ms": 570.5754421651363
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 369.8028102517128,
+          "decode_ms": 272.6582735776901,
+          "wall_ms": 677.7970120310783
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 357.08239302039146,
+          "decode_ms": 167.3116348683834,
+          "wall_ms": 558.6124397814274
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 357.8306660056114,
+          "decode_ms": 266.8744660913944,
+          "wall_ms": 658.3143956959248
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 369.0461181104183,
+          "decode_ms": 171.96578159928322,
+          "wall_ms": 575.3099769353867
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 366.8386861681938,
+          "decode_ms": 269.4476768374443,
+          "wall_ms": 671.8653067946434
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 378.7836320698261,
+          "decode_ms": 176.986962556839,
+          "wall_ms": 590.299516916275
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 375.21158158779144,
+          "decode_ms": 269.28772777318954,
+          "wall_ms": 678.2978773117065
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 372.6899065077305,
+          "decode_ms": 165.72154685854912,
+          "wall_ms": 572.2951702773571
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 359.246838837862,
+          "decode_ms": 262.35920563340187,
+          "wall_ms": 655.6821055710316
+        }
+      ]
+    },
+    "ada-Solo1": {
+      "raw_sha256": "7761275abe703bfb9407782d9f99e14fd17f9295c88b8ac1da2ce5bb1fc407aa",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 368.73070150613785,
+        "prefill_p95_ms": 388.3660063147545,
+        "committed_ms": 10.848435023799539,
+        "p95_committed_ms": 13.542967475950718,
+        "p50_ms": 610.4785390198231,
+        "p95_ms": 689.2040111124516,
+        "sampled_peak_bytes": 7555242264,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 92.17919430831984
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 368.73070150613785,
+          "prefill_p95_ms": 388.3660063147545,
+          "committed_ms": 10.848435023799539,
+          "p95_committed_ms": 13.542967475950718,
+          "p50_ms": 610.4785390198231,
+          "p95_ms": 689.2040111124516,
+          "sampled_peak_bytes": 7555242264,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 92.17919430831984
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms",
+          "p95_ms",
+          "decode_tps"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:02:30.473, 2506 MiB, 79 %, 2760 MHz, 165.15 W",
+        "2026/12/13 22:02:30.537, 2506 MiB, 79 %, 2760 MHz, 165.15 W",
+        "2026/12/13 22:02:32.544, 2506 MiB, 80 %, 2760 MHz, 161.00 W",
+        "2026/12/13 22:02:34.544, 2506 MiB, 79 %, 2760 MHz, 166.09 W",
+        "2026/12/13 22:02:36.544, 2898 MiB, 78 %, 2760 MHz, 158.27 W",
+        "2026/12/13 22:02:38.545, 2918 MiB, 82 %, 2760 MHz, 169.12 W",
+        "2026/12/13 22:02:40.545, 2918 MiB, 79 %, 2760 MHz, 155.43 W",
+        "2026/12/13 22:02:42.545, 4014 MiB, 70 %, 2760 MHz, 169.70 W",
+        "2026/12/13 22:02:44.546, 5358 MiB, 80 %, 2760 MHz, 154.05 W",
+        "2026/12/13 22:02:46.546, 6500 MiB, 82 %, 2760 MHz, 171.95 W",
+        "2026/12/13 22:02:48.546, 8024 MiB, 65 %, 2760 MHz, 166.23 W",
+        "2026/12/13 22:02:50.547, 8372 MiB, 86 %, 2760 MHz, 169.24 W",
+        "2026/12/13 22:02:52.547, 9274 MiB, 96 %, 2745 MHz, 212.56 W",
+        "2026/12/13 22:02:54.547, 9806 MiB, 100 %, 2745 MHz, 330.39 W",
+        "2026/12/13 22:02:56.548, 9822 MiB, 99 %, 2745 MHz, 328.18 W",
+        "2026/12/13 22:02:58.548, 9822 MiB, 96 %, 2745 MHz, 320.40 W",
+        "2026/12/13 22:03:00.548, 9830 MiB, 98 %, 2745 MHz, 315.73 W",
+        "2026/12/13 22:03:02.549, 9830 MiB, 100 %, 2745 MHz, 322.75 W",
+        "2026/12/13 22:03:04.549, 10350 MiB, 100 %, 2745 MHz, 329.41 W",
+        "2026/12/13 22:03:06.549, 10362 MiB, 80 %, 2745 MHz, 260.79 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2268.1819945573807,
+        "decode_ms": 775.0816904008389,
+        "wall_ms": 3078.5954520106316
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 335.40400862693787,
+          "decode_ms": 143.31311732530594,
+          "wall_ms": 515.635259449482
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 580.7201154530048,
+          "decode_ms": 261.12091168761253,
+          "wall_ms": 876.0416395962238
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 373.61887842416763,
+          "decode_ms": 175.48758536577225,
+          "wall_ms": 584.5047198235989
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 370.56808546185493,
+          "decode_ms": 266.97980239987373,
+          "wall_ms": 674.2993071675301
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 359.66482385993004,
+          "decode_ms": 173.22377860546112,
+          "wall_ms": 567.7616186439991
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 376.9514113664627,
+          "decode_ms": 265.2847021818161,
+          "wall_ms": 676.1856079101562
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 369.5220984518528,
+          "decode_ms": 167.53818467259407,
+          "wall_ms": 571.8753971159458
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 362.41141334176064,
+          "decode_ms": 265.3141990303993,
+          "wall_ms": 662.6027971506119
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 367.9393045604229,
+          "decode_ms": 163.1384901702404,
+          "wall_ms": 567.0994780957699
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 376.50276347994804,
+          "decode_ms": 270.85934951901436,
+          "wall_ms": 686.065811663866
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 388.3660063147545,
+          "decode_ms": 179.30983379483223,
+          "wall_ms": 603.1747907400131
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 382.38154724240303,
+          "decode_ms": 269.6748860180378,
+          "wall_ms": 689.2040111124516
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 365.678071975708,
+          "decode_ms": 161.05761751532555,
+          "wall_ms": 561.721071600914
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 363.84188011288643,
+          "decode_ms": 268.5895636677742,
+          "wall_ms": 670.1686270534992
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 359.3912906944752,
+          "decode_ms": 169.3040356040001,
+          "wall_ms": 567.4635916948318
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.4573386311531,
+          "decode_ms": 262.96673715114594,
+          "wall_ms": 617.782287299633
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 372.5682236254215,
+          "decode_ms": 167.02067106962204,
+          "wall_ms": 578.4858614206314
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 367.55557730793953,
+          "decode_ms": 265.5240185558796,
+          "wall_ms": 670.7157678902149
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 364.02589455246925,
+          "decode_ms": 169.71533745527267,
+          "wall_ms": 572.8754624724388
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 371.3294491171837,
+          "decode_ms": 273.9511877298355,
+          "wall_ms": 679.9712516367435
+        }
+      ]
+    },
+    "ada-Stable1": {
+      "raw_sha256": "2fa71d09b97b02d1bea6a5e6edb796f24819b2c95c730caf8a7f5a53b39899b3",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 318.9713656902313,
+        "prefill_p95_ms": 324.96321201324463,
+        "committed_ms": 9.320192253217101,
+        "p95_committed_ms": 11.493303813040257,
+        "p50_ms": 539.4511129707098,
+        "p95_ms": 587.6321159303188,
+        "sampled_peak_bytes": 7555460744,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 107.29392407703013
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 318.9713656902313,
+          "prefill_p95_ms": 324.96321201324463,
+          "committed_ms": 9.320192253217101,
+          "p95_committed_ms": 11.493303813040257,
+          "p50_ms": 539.4511129707098,
+          "p95_ms": 587.6321159303188,
+          "sampled_peak_bytes": 7555460744,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 107.29392407703013
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:04:32.747, 1477 MiB, 14 %, 2520 MHz, 93.31 W",
+        "2026/12/13 22:04:34.756, 1477 MiB, 14 %, 2520 MHz, 92.78 W",
+        "2026/12/13 22:04:36.756, 1477 MiB, 17 %, 2520 MHz, 94.21 W",
+        "2026/12/13 22:04:38.757, 1477 MiB, 18 %, 2520 MHz, 94.58 W",
+        "2026/12/13 22:04:40.757, 1477 MiB, 14 %, 2520 MHz, 90.55 W",
+        "2026/12/13 22:04:42.757, 1477 MiB, 18 %, 2520 MHz, 72.18 W",
+        "2026/12/13 22:04:44.758, 1868 MiB, 21 %, 2520 MHz, 92.60 W",
+        "2026/12/13 22:04:46.758, 1868 MiB, 20 %, 2520 MHz, 93.21 W",
+        "2026/12/13 22:04:48.758, 1888 MiB, 15 %, 2520 MHz, 93.60 W",
+        "2026/12/13 22:04:50.759, 2812 MiB, 36 %, 2520 MHz, 91.06 W",
+        "2026/12/13 22:04:52.759, 4154 MiB, 23 %, 2520 MHz, 91.44 W",
+        "2026/12/13 22:04:54.760, 5470 MiB, 18 %, 2520 MHz, 91.02 W",
+        "2026/12/13 22:04:56.760, 6994 MiB, 18 %, 2520 MHz, 92.89 W",
+        "2026/12/13 22:04:58.760, 7334 MiB, 33 %, 2520 MHz, 95.47 W",
+        "2026/12/13 22:05:00.761, 8226 MiB, 40 %, 2760 MHz, 175.25 W",
+        "2026/12/13 22:05:02.761, 8778 MiB, 100 %, 2745 MHz, 322.48 W",
+        "2026/12/13 22:05:04.761, 8792 MiB, 69 %, 2745 MHz, 330.54 W",
+        "2026/12/13 22:05:06.762, 8800 MiB, 100 %, 2745 MHz, 331.63 W",
+        "2026/12/13 22:05:08.762, 8800 MiB, 100 %, 2745 MHz, 327.04 W",
+        "2026/12/13 22:05:10.762, 9320 MiB, 84 %, 2745 MHz, 328.27 W",
+        "2026/12/13 22:05:12.763, 9332 MiB, 15 %, 2760 MHz, 247.45 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2201.2386359274387,
+        "decode_ms": 713.8461768627167,
+        "wall_ms": 2953.0840553343296
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.96321201324463,
+          "decode_ms": 148.8378494977951,
+          "wall_ms": 510.35337522625923
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 529.0713608264923,
+          "decode_ms": 222.35248610377312,
+          "wall_ms": 786.9293168187141
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.67267087101936,
+          "decode_ms": 148.05859699845314,
+          "wall_ms": 507.7049620449543
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.87681037187576,
+          "decode_ms": 226.25994309782982,
+          "wall_ms": 581.1827294528484
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 317.99156963825226,
+          "decode_ms": 143.36403086781502,
+          "wall_ms": 495.5751337110996
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.09860703349113,
+          "decode_ms": 220.65330669283867,
+          "wall_ms": 577.1226398646832
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 315.67202508449554,
+          "decode_ms": 144.44947987794876,
+          "wall_ms": 495.4472444951534
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.0659210085869,
+          "decode_ms": 222.84646332263947,
+          "wall_ms": 576.9547671079636
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 315.71920961141586,
+          "decode_ms": 149.7424840927124,
+          "wall_ms": 499.5950721204281
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 305.8069683611393,
+          "decode_ms": 226.41479969024658,
+          "wall_ms": 565.9929811954498
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.7065723836422,
+          "decode_ms": 145.59853449463844,
+          "wall_ms": 500.7033795118332
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 314.95821848511696,
+          "decode_ms": 229.86607626080513,
+          "wall_ms": 578.2750211656094
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.21201807260513,
+          "decode_ms": 150.07665380835533,
+          "wall_ms": 506.3586123287678
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 315.9371614456177,
+          "decode_ms": 224.98507425189018,
+          "wall_ms": 577.3213692009449
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.0055801272392,
+          "decode_ms": 144.68051865696907,
+          "wall_ms": 496.9991073012352
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.051012724638,
+          "decode_ms": 225.1923643052578,
+          "wall_ms": 579.574890434742
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 317.8260624408722,
+          "decode_ms": 145.43448388576508,
+          "wall_ms": 497.3655119538307
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.8204321563244,
+          "decode_ms": 231.51427507400513,
+          "wall_ms": 587.6321159303188
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.6903866529465,
+          "decode_ms": 150.32285824418068,
+          "wall_ms": 512.9092447459698
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 314.60993364453316,
+          "decode_ms": 227.42662206292152,
+          "wall_ms": 575.5173675715923
+        }
+      ]
+    },
+    "ada-Stable2": {
+      "raw_sha256": "29a8e6b7a3ecaf2fe4a270ef8512e656e4f51864aa085a43eb61770c43020d6c",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 317.17144325375557,
+        "prefill_p95_ms": 324.8651809990406,
+        "committed_ms": 9.344944534823298,
+        "p95_committed_ms": 11.486588604748249,
+        "p50_ms": 537.9342716187239,
+        "p95_ms": 584.049217402935,
+        "sampled_peak_bytes": 7555460744,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 107.00973090568577
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 317.17144325375557,
+          "prefill_p95_ms": 324.8651809990406,
+          "committed_ms": 9.344944534823298,
+          "p95_committed_ms": 11.486588604748249,
+          "p50_ms": 537.9342716187239,
+          "p95_ms": 584.049217402935,
+          "sampled_peak_bytes": 7555460744,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 107.00973090568577
+        },
+        "missed": [],
+        "performance_passed": true
+      },
+      "trace": [
+        "2026/12/13 22:05:23.046, 1477 MiB, 20 %, 2520 MHz, 91.99 W",
+        "2026/12/13 22:05:25.052, 1477 MiB, 21 %, 2520 MHz, 94.94 W",
+        "2026/12/13 22:05:27.052, 1477 MiB, 20 %, 2520 MHz, 95.26 W",
+        "2026/12/13 22:05:29.052, 1477 MiB, 17 %, 2520 MHz, 94.20 W",
+        "2026/12/13 22:05:31.053, 1477 MiB, 20 %, 2520 MHz, 90.17 W",
+        "2026/12/13 22:05:33.053, 1477 MiB, 17 %, 2520 MHz, 94.93 W",
+        "2026/12/13 22:05:35.054, 1868 MiB, 21 %, 2520 MHz, 94.90 W",
+        "2026/12/13 22:05:37.054, 1868 MiB, 13 %, 2520 MHz, 94.53 W",
+        "2026/12/13 22:05:39.054, 1888 MiB, 17 %, 2520 MHz, 93.42 W",
+        "2026/12/13 22:05:41.055, 2984 MiB, 21 %, 2520 MHz, 94.74 W",
+        "2026/12/13 22:05:43.055, 4374 MiB, 20 %, 2520 MHz, 93.11 W",
+        "2026/12/13 22:05:45.055, 5470 MiB, 19 %, 2520 MHz, 92.00 W",
+        "2026/12/13 22:05:47.056, 6994 MiB, 19 %, 2520 MHz, 92.80 W",
+        "2026/12/13 22:05:49.056, 7380 MiB, 59 %, 2520 MHz, 100.24 W",
+        "2026/12/13 22:05:51.057, 8246 MiB, 45 %, 2760 MHz, 174.67 W",
+        "2026/12/13 22:05:53.057, 8778 MiB, 100 %, 2745 MHz, 326.76 W",
+        "2026/12/13 22:05:55.057, 8792 MiB, 98 %, 2745 MHz, 334.01 W",
+        "2026/12/13 22:05:57.058, 8800 MiB, 99 %, 2745 MHz, 331.77 W",
+        "2026/12/13 22:05:59.058, 8800 MiB, 98 %, 2745 MHz, 330.60 W",
+        "2026/12/13 22:06:01.058, 9320 MiB, 98 %, 2745 MHz, 328.68 W",
+        "2026/12/13 22:06:03.059, 9332 MiB, 14 %, 2760 MHz, 235.68 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2209.667317569256,
+        "decode_ms": 716.3145169615746,
+        "wall_ms": 2961.0820785164833
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.89935824275017,
+          "decode_ms": 147.1344567835331,
+          "wall_ms": 494.0469451248646
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 519.9863016605377,
+          "decode_ms": 229.73177209496498,
+          "wall_ms": 783.8387228548527
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.03251326084137,
+          "decode_ms": 140.95201343297958,
+          "wall_ms": 501.9489601254463
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 312.14166805148125,
+          "decode_ms": 222.404133528471,
+          "wall_ms": 570.0868479907513
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.2924623787403,
+          "decode_ms": 149.2314152419567,
+          "wall_ms": 501.18090957403183
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 306.1387315392494,
+          "decode_ms": 225.09917989373207,
+          "wall_ms": 566.6970200836658
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 307.44996666908264,
+          "decode_ms": 142.2625407576561,
+          "wall_ms": 483.7586134672165
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.15454599261284,
+          "decode_ms": 225.4159078001976,
+          "wall_ms": 580.8145441114902
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 309.5332272350788,
+          "decode_ms": 143.2451196014881,
+          "wall_ms": 488.7768402695656
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.6436302661896,
+          "decode_ms": 229.0509156882763,
+          "wall_ms": 574.9333687126637
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.1241889297962,
+          "decode_ms": 150.52498504519463,
+          "wall_ms": 509.1715231537819
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 315.50757214426994,
+          "decode_ms": 227.41009667515755,
+          "wall_ms": 577.0499296486378
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 312.59259209036827,
+          "decode_ms": 148.5590785741806,
+          "wall_ms": 495.05218118429184
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.8353143632412,
+          "decode_ms": 228.83904352784157,
+          "wall_ms": 582.0881426334381
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.3077635169029,
+          "decode_ms": 149.88383278250694,
+          "wall_ms": 494.4680891931057
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.18277218937874,
+          "decode_ms": 229.8699915409088,
+          "wall_ms": 583.8206112384796
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.8651809990406,
+          "decode_ms": 148.6329361796379,
+          "wall_ms": 507.9006925225258
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.59334963560104,
+          "decode_ms": 229.53516244888306,
+          "wall_ms": 584.049217402935
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.24150544404984,
+          "decode_ms": 146.2155506014824,
+          "wall_ms": 501.35139748454094
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.94049486517906,
+          "decode_ms": 223.97968173027039,
+          "wall_ms": 580.3420580923557
+        }
+      ]
+    },
+    "controlLight": {
+      "raw_sha256": "0cc201e605d06c3de1269dee82f4aa9763e530c529c6875648d6d35d13b0d016",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 318.7837041914463,
+        "prefill_p95_ms": 323.10931012034416,
+        "committed_ms": 9.354684529826045,
+        "p95_committed_ms": 11.57054491341114,
+        "p50_ms": 541.8443325906992,
+        "p95_ms": 583.0936916172504,
+        "sampled_peak_bytes": 6275364070,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 106.89831354672047
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 318.7837041914463,
+          "prefill_p95_ms": 323.10931012034416,
+          "committed_ms": 9.354684529826045,
+          "p95_committed_ms": 11.57054491341114,
+          "p50_ms": 541.8443325906992,
+          "p95_ms": 583.0936916172504,
+          "sampled_peak_bytes": 6275364070,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.89831354672047
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms"
+        ],
+        "performance_passed": false
+      },
+      "trace": [],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2394.9596025049686,
+        "decode_ms": 721.7560075223446,
+        "wall_ms": 3151.2132957577705
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.24453580379486,
+          "decode_ms": 139.73695039749146,
+          "wall_ms": 496.692530810833
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.54082879424095,
+          "decode_ms": 230.97529634833336,
+          "wall_ms": 586.4640325307846
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.3178613483906,
+          "decode_ms": 139.20622318983078,
+          "wall_ms": 499.2589168250561
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.9399672448635,
+          "decode_ms": 226.6715131700039,
+          "wall_ms": 583.0936916172504
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.5615387260914,
+          "decode_ms": 150.8278101682663,
+          "wall_ms": 504.389900714159
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.9666613638401,
+          "decode_ms": 231.51297867298126,
+          "wall_ms": 578.8046084344387
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.3222660124302,
+          "decode_ms": 148.76511693000793,
+          "wall_ms": 505.43590635061264
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.3881460726261,
+          "decode_ms": 224.76597875356674,
+          "wall_ms": 582.6380997896194
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.7934011220932,
+          "decode_ms": 144.8938362300396,
+          "wall_ms": 499.07535687088966
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.872057557106,
+          "decode_ms": 224.7770130634308,
+          "wall_ms": 581.2149904668331
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.5458965599537,
+          "decode_ms": 150.59056133031845,
+          "wall_ms": 503.21274623274803
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.91827899217606,
+          "decode_ms": 230.4859757423401,
+          "wall_ms": 575.1808062195778
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.10931012034416,
+          "decode_ms": 151.49959176778793,
+          "wall_ms": 508.7888054549694
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.6988529264927,
+          "decode_ms": 225.15621781349182,
+          "wall_ms": 575.5765624344349
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.3893595337868,
+          "decode_ms": 147.36873283982277,
+          "wall_ms": 497.72145599126816
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.7740072607994,
+          "decode_ms": 222.39628434181213,
+          "wall_ms": 574.899859726429
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 315.4127784073353,
+          "decode_ms": 147.32974767684937,
+          "wall_ms": 499.7728243470192
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.21890887618065,
+          "decode_ms": 231.4108982682228,
+          "wall_ms": 582.1839347481728
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.69440257549286,
+          "decode_ms": 145.60942724347115,
+          "wall_ms": 496.9567097723484
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.02104446291924,
+          "decode_ms": 227.8936579823494,
+          "wall_ms": 582.8975737094879
+        }
+      ]
+    },
+    "ada-Stable3": {
+      "raw_sha256": "ff4b235b573351ed59bfeaae5be0610a2bbb6e83705fcab6355240a15f28f96a",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 316.7744167149067,
+        "prefill_p95_ms": 331.4797021448612,
+        "committed_ms": 9.405796555802226,
+        "p95_committed_ms": 11.635138466954231,
+        "p50_ms": 543.5107871890068,
+        "p95_ms": 591.2180729210377,
+        "sampled_peak_bytes": 7555460744,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 106.31741756982
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 316.7744167149067,
+          "prefill_p95_ms": 331.4797021448612,
+          "committed_ms": 9.405796555802226,
+          "p95_committed_ms": 11.635138466954231,
+          "p50_ms": 543.5107871890068,
+          "p95_ms": 591.2180729210377,
+          "sampled_peak_bytes": 7555460744,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.31741756982
+        },
+        "missed": [
+          "p50_ms",
+          "decode_tps"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:05:35.778, 1868 MiB, 15 %, 2520 MHz, 94.43 W",
+        "2026/12/13 22:05:37.784, 1888 MiB, 15 %, 2520 MHz, 94.13 W",
+        "2026/12/13 22:05:39.784, 2084 MiB, 24 %, 2520 MHz, 93.37 W",
+        "2026/12/13 22:05:41.785, 3488 MiB, 18 %, 2520 MHz, 94.99 W",
+        "2026/12/13 22:05:43.785, 4888 MiB, 18 %, 2520 MHz, 94.33 W",
+        "2026/12/13 22:05:45.785, 6882 MiB, 28 %, 2520 MHz, 93.30 W",
+        "2026/12/13 22:05:47.786, 6994 MiB, 18 %, 2520 MHz, 93.10 W",
+        "2026/12/13 22:05:49.786, 7414 MiB, 16 %, 2760 MHz, 161.64 W",
+        "2026/12/13 22:05:51.787, 8298 MiB, 65 %, 2745 MHz, 283.49 W",
+        "2026/12/13 22:05:53.787, 8792 MiB, 99 %, 2745 MHz, 332.49 W",
+        "2026/12/13 22:05:55.787, 8792 MiB, 65 %, 2745 MHz, 333.87 W",
+        "2026/12/13 22:05:57.787, 8800 MiB, 100 %, 2745 MHz, 328.88 W",
+        "2026/12/13 22:05:59.788, 8808 MiB, 100 %, 2745 MHz, 329.43 W",
+        "2026/12/13 22:06:01.788, 9332 MiB, 64 %, 2745 MHz, 326.66 W",
+        "2026/12/13 22:06:03.789, 1477 MiB, 17 %, 2760 MHz, 118.11 W",
+        "2026/12/13 22:06:05.789, 1477 MiB, 12 %, 2760 MHz, 115.35 W",
+        "2026/12/13 22:06:07.789, 1477 MiB, 14 %, 2520 MHz, 95.17 W",
+        "2026/12/13 22:06:09.790, 1868 MiB, 3 %, 2520 MHz, 88.70 W",
+        "2026/12/13 22:06:11.790, 1868 MiB, 17 %, 2520 MHz, 94.85 W",
+        "2026/12/13 22:06:13.790, 1888 MiB, 15 %, 2520 MHz, 93.25 W",
+        "2026/12/13 22:06:15.791, 2900 MiB, 16 %, 2520 MHz, 96.07 W",
+        "2026/12/13 22:06:17.791, 4242 MiB, 20 %, 2520 MHz, 95.00 W",
+        "2026/12/13 22:06:19.792, 5470 MiB, 17 %, 2520 MHz, 95.21 W",
+        "2026/12/13 22:06:21.792, 6994 MiB, 18 %, 2520 MHz, 95.06 W",
+        "2026/12/13 22:06:23.792, 7320 MiB, 21 %, 2520 MHz, 93.84 W",
+        "2026/12/13 22:06:25.793, 7908 MiB, 86 %, 2760 MHz, 148.70 W",
+        "2026/12/13 22:06:27.793, 8092 MiB, 65 %, 2760 MHz, 324.53 W",
+        "2026/12/13 22:06:29.794, 8096 MiB, 100 %, 2745 MHz, 329.99 W",
+        "2026/12/13 22:06:31.794, 8096 MiB, 100 %, 2745 MHz, 331.55 W",
+        "2026/12/13 22:06:33.794, 8096 MiB, 64 %, 2745 MHz, 327.93 W",
+        "2026/12/13 22:06:35.795, 8096 MiB, 98 %, 2745 MHz, 329.20 W",
+        "2026/12/13 22:06:37.795, 8096 MiB, 15 %, 2745 MHz, 292.88 W",
+        "2026/12/13 22:06:39.796, 1477 MiB, 17 %, 2760 MHz, 120.53 W",
+        "2026/12/13 22:06:41.796, 1477 MiB, 16 %, 2520 MHz, 108.34 W",
+        "2026/12/13 22:06:43.796, 1477 MiB, 20 %, 2520 MHz, 96.17 W",
+        "2026/12/13 22:06:45.797, 1868 MiB, 15 %, 2520 MHz, 95.96 W",
+        "2026/12/13 22:06:47.797, 1888 MiB, 22 %, 2520 MHz, 95.22 W",
+        "2026/12/13 22:06:49.797, 2150 MiB, 25 %, 2520 MHz, 95.61 W",
+        "2026/12/13 22:06:51.798, 3528 MiB, 18 %, 2520 MHz, 96.90 W",
+        "2026/12/13 22:06:53.798, 4874 MiB, 24 %, 2520 MHz, 100.88 W",
+        "2026/12/13 22:06:55.798, 6882 MiB, 21 %, 2520 MHz, 104.65 W",
+        "2026/12/13 22:06:57.799, 6994 MiB, 20 %, 2520 MHz, 92.86 W",
+        "2026/12/13 22:06:59.799, 7388 MiB, 14 %, 2760 MHz, 157.76 W",
+        "2026/12/13 22:07:01.800, 8298 MiB, 97 %, 2745 MHz, 249.53 W",
+        "2026/12/13 22:07:03.800, 8792 MiB, 80 %, 2745 MHz, 330.45 W",
+        "2026/12/13 22:07:05.800, 8792 MiB, 98 %, 2745 MHz, 329.64 W",
+        "2026/12/13 22:07:07.801, 8800 MiB, 100 %, 2745 MHz, 330.35 W",
+        "2026/12/13 22:07:09.801, 8808 MiB, 60 %, 2745 MHz, 330.53 W",
+        "2026/12/13 22:07:11.801, 9324 MiB, 99 %, 2745 MHz, 330.77 W",
+        "2026/12/13 22:07:13.802, 9332 MiB, 19 %, 2760 MHz, 121.31 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2233.6697913706303,
+        "decode_ms": 723.8025479018688,
+        "wall_ms": 2994.2934811115265
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.29324331879616,
+          "decode_ms": 143.51554960012436,
+          "wall_ms": 497.79314920306206
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 528.6827124655247,
+          "decode_ms": 231.36427253484726,
+          "wall_ms": 796.9038560986519
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 331.4797021448612,
+          "decode_ms": 147.2661755979061,
+          "wall_ms": 512.7792060375214
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.8457790315151,
+          "decode_ms": 234.09615829586983,
+          "wall_ms": 591.2180729210377
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.9172416627407,
+          "decode_ms": 144.49550583958626,
+          "wall_ms": 491.87440797686577
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.81220096349716,
+          "decode_ms": 232.70276933908463,
+          "wall_ms": 590.8819697797298
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.5738843381405,
+          "decode_ms": 148.09412881731987,
+          "wall_ms": 500.5057491362095
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.9516443312168,
+          "decode_ms": 223.26850146055222,
+          "wall_ms": 580.8427184820175
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.93003326654434,
+          "decode_ms": 142.59807392954826,
+          "wall_ms": 494.23421919345856
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.0693469643593,
+          "decode_ms": 228.87156903743744,
+          "wall_ms": 574.2423683404922
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.71548902988434,
+          "decode_ms": 143.86894181370735,
+          "wall_ms": 499.5860792696476
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.266608864069,
+          "decode_ms": 230.68034276366234,
+          "wall_ms": 580.3043842315674
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 308.5218071937561,
+          "decode_ms": 148.26325699687004,
+          "wall_ms": 490.910854190588
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.9871694147587,
+          "decode_ms": 231.89518600702286,
+          "wall_ms": 579.9844935536385
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.31236523389816,
+          "decode_ms": 147.96655997633934,
+          "wall_ms": 498.47332015633583
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.88272339105606,
+          "decode_ms": 231.39025270938873,
+          "wall_ms": 589.9054668843746
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 317.11871176958084,
+          "decode_ms": 146.53048664331436,
+          "wall_ms": 498.9497475326061
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.1457881629467,
+          "decode_ms": 226.04551911354065,
+          "wall_ms": 583.0420330166817
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.61880016326904,
+          "decode_ms": 147.39838615059853,
+          "wall_ms": 497.93560430407524
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.51652336120605,
+          "decode_ms": 232.00698569417,
+          "wall_ms": 579.8952169716358
+        }
+      ]
+    },
+    "ada-Stable4": {
+      "raw_sha256": "ab103635032c5909a2d21cacfd89f8fbc6353094796ff682b2faa045b6abf026",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 321.745028719306,
+        "prefill_p95_ms": 326.7103433609009,
+        "committed_ms": 9.407464424148202,
+        "p95_committed_ms": 11.582199670374393,
+        "p50_ms": 541.9208146631718,
+        "p95_ms": 592.0596048235893,
+        "sampled_peak_bytes": 7555460744,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 106.29856834037881
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 321.745028719306,
+          "prefill_p95_ms": 326.7103433609009,
+          "committed_ms": 9.407464424148202,
+          "p95_committed_ms": 11.582199670374393,
+          "p50_ms": 541.9208146631718,
+          "p95_ms": 592.0596048235893,
+          "sampled_peak_bytes": 7555460744,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.29856834037881
+        },
+        "missed": [
+          "prefill_ms",
+          "p50_ms",
+          "decode_tps"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:07:34.598, 2034 MiB, 15 %, 2520 MHz, 93.21 W",
+        "2026/12/13 22:07:36.605, 3394 MiB, 18 %, 2520 MHz, 79.19 W",
+        "2026/12/13 22:07:38.605, 4722 MiB, 22 %, 2520 MHz, 91.52 W",
+        "2026/12/13 22:07:40.606, 5972 MiB, 14 %, 2520 MHz, 92.52 W",
+        "2026/12/13 22:07:42.606, 6994 MiB, 23 %, 2520 MHz, 93.94 W",
+        "2026/12/13 22:07:44.607, 7388 MiB, 87 %, 2760 MHz, 104.11 W",
+        "2026/12/13 22:07:46.607, 8244 MiB, 72 %, 2760 MHz, 170.85 W",
+        "2026/12/13 22:07:48.607, 8526 MiB, 84 %, 2745 MHz, 322.14 W",
+        "2026/12/13 22:07:50.608, 8800 MiB, 98 %, 2745 MHz, 331.66 W",
+        "2026/12/13 22:07:52.608, 9322 MiB, 97 %, 2745 MHz, 330.82 W",
+        "2026/12/13 22:07:54.609, 9338 MiB, 96 %, 2745 MHz, 331.10 W",
+        "2026/12/13 22:07:56.609, 9342 MiB, 100 %, 2745 MHz, 329.29 W",
+        "2026/12/13 22:07:58.609, 9342 MiB, 24 %, 2745 MHz, 315.84 W",
+        "2026/12/13 22:08:00.610, 1477 MiB, 23 %, 2760 MHz, 113.99 W",
+        "2026/12/13 22:08:02.610, 1477 MiB, 14 %, 2520 MHz, 108.71 W",
+        "2026/12/13 22:08:04.610, 1477 MiB, 12 %, 2520 MHz, 93.80 W",
+        "2026/12/13 22:08:06.611, 1477 MiB, 17 %, 2520 MHz, 94.29 W",
+        "2026/12/13 22:08:08.611, 1477 MiB, 14 %, 2520 MHz, 93.27 W",
+        "2026/12/13 22:08:10.612, 1477 MiB, 14 %, 2520 MHz, 91.35 W",
+        "2026/12/13 22:08:12.612, 1477 MiB, 17 %, 2520 MHz, 95.37 W",
+        "2026/12/13 22:08:14.612, 1868 MiB, 15 %, 2520 MHz, 93.74 W",
+        "2026/12/13 22:08:16.613, 1868 MiB, 16 %, 2520 MHz, 93.82 W",
+        "2026/12/13 22:08:18.613, 1888 MiB, 14 %, 2520 MHz, 94.94 W",
+        "2026/12/13 22:08:20.613, 2036 MiB, 24 %, 2520 MHz, 104.87 W",
+        "2026/12/13 22:08:22.614, 3374 MiB, 17 %, 2520 MHz, 92.94 W",
+        "2026/12/13 22:08:24.614, 4708 MiB, 21 %, 2520 MHz, 94.81 W",
+        "2026/12/13 22:08:26.614, 5972 MiB, 14 %, 2520 MHz, 93.64 W",
+        "2026/12/13 22:08:28.615, 6962 MiB, 14 %, 2520 MHz, 93.77 W",
+        "2026/12/13 22:08:30.615, 7340 MiB, 45 %, 2520 MHz, 98.92 W",
+        "2026/12/13 22:08:32.615, 7838 MiB, 92 %, 2745 MHz, 199.54 W",
+        "2026/12/13 22:08:34.616, 7842 MiB, 71 %, 2745 MHz, 273.74 W",
+        "2026/12/13 22:08:36.616, 7842 MiB, 93 %, 2745 MHz, 293.37 W",
+        "2026/12/13 22:08:38.616, 7842 MiB, 88 %, 2760 MHz, 287.23 W",
+        "2026/12/13 22:08:40.617, 7842 MiB, 96 %, 2745 MHz, 291.61 W",
+        "2026/12/13 22:08:42.617, 7842 MiB, 12 %, 2760 MHz, 117.86 W",
+        "2026/12/13 22:08:44.617, 1477 MiB, 16 %, 2700 MHz, 103.23 W",
+        "2026/12/13 22:08:46.620, 1477 MiB, 21 %, 2520 MHz, 95.81 W",
+        "2026/12/13 22:08:48.621, 1868 MiB, 16 %, 2520 MHz, 96.03 W",
+        "2026/12/13 22:08:50.621, 1868 MiB, 18 %, 2520 MHz, 95.30 W",
+        "2026/12/13 22:08:52.621, 1888 MiB, 18 %, 2520 MHz, 96.18 W",
+        "2026/12/13 22:08:54.622, 2894 MiB, 21 %, 2520 MHz, 95.84 W",
+        "2026/12/13 22:08:56.623, 4242 MiB, 16 %, 2520 MHz, 94.68 W",
+        "2026/12/13 22:08:58.623, 5470 MiB, 21 %, 2520 MHz, 94.89 W",
+        "2026/12/13 22:09:00.624, 6994 MiB, 12 %, 2520 MHz, 94.00 W",
+        "2026/12/13 22:09:02.624, 7334 MiB, 16 %, 2520 MHz, 92.58 W",
+        "2026/12/13 22:09:04.624, 8246 MiB, 19 %, 2760 MHz, 181.92 W",
+        "2026/12/13 22:09:06.626, 8778 MiB, 100 %, 2745 MHz, 339.13 W",
+        "2026/12/13 22:09:08.627, 8792 MiB, 100 %, 2745 MHz, 331.39 W",
+        "2026/12/13 22:09:10.627, 8800 MiB, 63 %, 2745 MHz, 330.10 W",
+        "2026/12/13 22:09:12.628, 8800 MiB, 99 %, 2745 MHz, 328.36 W",
+        "2026/12/13 22:09:14.628, 9320 MiB, 100 %, 2745 MHz, 331.51 W",
+        "2026/12/13 22:09:16.628, 9332 MiB, 15 %, 2760 MHz, 231.27 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2177.1580167114735,
+        "decode_ms": 715.0593362748623,
+        "wall_ms": 2928.0300810933113
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.2211318910122,
+          "decode_ms": 145.62005177140236,
+          "wall_ms": 492.56912991404533
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 533.5080325603485,
+          "decode_ms": 231.26401007175446,
+          "wall_ms": 798.8745756447315
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.7861394882202,
+          "decode_ms": 147.84643054008484,
+          "wall_ms": 508.3947107195854
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.5573145747185,
+          "decode_ms": 231.1551608145237,
+          "wall_ms": 584.464568644762
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.7304054200649,
+          "decode_ms": 143.09275895357132,
+          "wall_ms": 502.61586159467697
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.46246868371964,
+          "decode_ms": 228.2218150794506,
+          "wall_ms": 581.3286416232586
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.54192611575127,
+          "decode_ms": 149.07784759998322,
+          "wall_ms": 494.90920826792717
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 326.25677064061165,
+          "decode_ms": 231.64399340748787,
+          "wall_ms": 592.0596048235893
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.4029280245304,
+          "decode_ms": 147.93068170547485,
+          "wall_ms": 506.7300647497177
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.51480934023857,
+          "decode_ms": 230.3989976644516,
+          "wall_ms": 584.706287831068
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.30356335639954,
+          "decode_ms": 140.96353575587273,
+          "wall_ms": 497.4884018301964
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.30866503715515,
+          "decode_ms": 232.70651698112488,
+          "wall_ms": 577.7206979691982
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.82314854860306,
+          "decode_ms": 146.06712013483047,
+          "wall_ms": 505.2012838423252
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 326.7103433609009,
+          "decode_ms": 231.35046288371086,
+          "wall_ms": 591.6518233716488
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.97604125738144,
+          "decode_ms": 148.0012871325016,
+          "wall_ms": 503.12187150120735
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 320.6961192190647,
+          "decode_ms": 230.78756406903267,
+          "wall_ms": 585.3009633719921
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.26588001847267,
+          "decode_ms": 140.76782017946243,
+          "wall_ms": 496.4064843952656
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.5112595260143,
+          "decode_ms": 230.26898875832558,
+          "wall_ms": 575.4469186067581
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.2241774201393,
+          "decode_ms": 149.46382120251656,
+          "wall_ms": 506.05884939432144
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 323.29554483294487,
+          "decode_ms": 226.35690495371819,
+          "wall_ms": 585.4119993746281
+        }
+      ]
+    },
+    "ada-Stable5": {
+      "raw_sha256": "251537677251926c3effafd05b84b6d84e24442cb377870eb276dac907ef0495",
+      "python": "3.12.3",
+      "summary": {
+        "prefill_ms": 319.24504041671753,
+        "prefill_p95_ms": 330.1350846886635,
+        "committed_ms": 9.368720315396786,
+        "p95_committed_ms": 11.637679301202297,
+        "p50_ms": 538.44378516078,
+        "p95_ms": 597.5600592792034,
+        "sampled_peak_bytes": 7555460744,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 106.73816341347872
+      },
+      "comparison": {
+        "scope_sha256": "05b7e9d8522496975659e325facbf817fb071f435476b51dc2044ac388a2520d",
+        "reference": {
+          "prefill_ms": 317.31715984642506,
+          "prefill_p95_ms": 324.80626553297043,
+          "committed_ms": 9.402607809752226,
+          "p95_committed_ms": 11.641582660377026,
+          "p50_ms": 539.4043903797865,
+          "p95_ms": 592.9635055363178,
+          "sampled_peak_bytes": 7845243344,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.35347344412439
+        },
+        "candidate": {
+          "prefill_ms": 319.24504041671753,
+          "prefill_p95_ms": 330.1350846886635,
+          "committed_ms": 9.368720315396786,
+          "p95_committed_ms": 11.637679301202297,
+          "p50_ms": 538.44378516078,
+          "p95_ms": 597.5600592792034,
+          "sampled_peak_bytes": 7555460744,
+          "committed": 400,
+          "head_calls": 200,
+          "proposed": 540,
+          "accepted": 220,
+          "decode_tps": 106.73816341347872
+        },
+        "missed": [
+          "prefill_ms",
+          "p95_ms"
+        ],
+        "performance_passed": false
+      },
+      "trace": [
+        "2026/12/13 22:07:35.315, 2150 MiB, 0 %, 2520 MHz, 77.47 W",
+        "2026/12/13 22:07:37.321, 3854 MiB, 20 %, 2520 MHz, 93.49 W",
+        "2026/12/13 22:07:39.321, 5192 MiB, 17 %, 2520 MHz, 94.52 W",
+        "2026/12/13 22:07:41.321, 6882 MiB, 17 %, 2520 MHz, 92.28 W",
+        "2026/12/13 22:07:43.322, 6994 MiB, 18 %, 2520 MHz, 93.76 W",
+        "2026/12/13 22:07:45.322, 7388 MiB, 13 %, 2760 MHz, 163.86 W",
+        "2026/12/13 22:07:47.323, 8298 MiB, 100 %, 2745 MHz, 242.38 W",
+        "2026/12/13 22:07:49.323, 8788 MiB, 100 %, 2745 MHz, 330.65 W",
+        "2026/12/13 22:07:51.323, 8800 MiB, 100 %, 2745 MHz, 329.74 W",
+        "2026/12/13 22:07:53.324, 9334 MiB, 70 %, 2745 MHz, 329.99 W",
+        "2026/12/13 22:07:55.324, 9338 MiB, 99 %, 2745 MHz, 333.49 W",
+        "2026/12/13 22:07:57.325, 9342 MiB, 97 %, 2745 MHz, 324.97 W",
+        "2026/12/13 22:07:59.325, 9342 MiB, 19 %, 2760 MHz, 119.86 W",
+        "2026/12/13 22:08:01.325, 1477 MiB, 13 %, 2760 MHz, 113.22 W",
+        "2026/12/13 22:08:03.326, 1477 MiB, 14 %, 2520 MHz, 93.73 W",
+        "2026/12/13 22:08:05.326, 1477 MiB, 13 %, 2520 MHz, 92.42 W",
+        "2026/12/13 22:08:07.326, 1477 MiB, 13 %, 2520 MHz, 93.45 W",
+        "2026/12/13 22:08:09.327, 1477 MiB, 14 %, 2520 MHz, 94.19 W",
+        "2026/12/13 22:08:11.327, 1477 MiB, 18 %, 2520 MHz, 93.10 W",
+        "2026/12/13 22:08:13.328, 1477 MiB, 17 %, 2520 MHz, 93.76 W",
+        "2026/12/13 22:08:15.330, 1868 MiB, 14 %, 2520 MHz, 92.96 W",
+        "2026/12/13 22:08:17.330, 1868 MiB, 19 %, 2520 MHz, 93.72 W",
+        "2026/12/13 22:08:19.330, 1888 MiB, 24 %, 2520 MHz, 99.88 W",
+        "2026/12/13 22:08:21.331, 2150 MiB, 18 %, 2520 MHz, 95.96 W",
+        "2026/12/13 22:08:23.331, 3848 MiB, 21 %, 2520 MHz, 93.45 W",
+        "2026/12/13 22:08:25.332, 5190 MiB, 17 %, 2520 MHz, 92.92 W",
+        "2026/12/13 22:08:27.332, 6882 MiB, 17 %, 2520 MHz, 93.07 W",
+        "2026/12/13 22:08:29.332, 6986 MiB, 24 %, 2520 MHz, 94.36 W",
+        "2026/12/13 22:08:31.333, 7686 MiB, 72 %, 2760 MHz, 207.15 W",
+        "2026/12/13 22:08:33.333, 7842 MiB, 93 %, 2745 MHz, 282.12 W",
+        "2026/12/13 22:08:35.333, 7842 MiB, 63 %, 2745 MHz, 283.23 W",
+        "2026/12/13 22:08:37.334, 7842 MiB, 52 %, 2745 MHz, 283.43 W",
+        "2026/12/13 22:08:39.334, 7842 MiB, 94 %, 2745 MHz, 292.35 W",
+        "2026/12/13 22:08:41.335, 7842 MiB, 18 %, 2760 MHz, 209.99 W",
+        "2026/12/13 22:08:43.335, 1477 MiB, 58 %, 2700 MHz, 104.03 W",
+        "2026/12/13 22:08:45.335, 1477 MiB, 14 %, 2520 MHz, 106.19 W",
+        "2026/12/13 22:08:47.336, 1477 MiB, 20 %, 2520 MHz, 97.12 W",
+        "2026/12/13 22:08:49.336, 1868 MiB, 18 %, 2520 MHz, 97.66 W",
+        "2026/12/13 22:08:51.337, 1888 MiB, 16 %, 2520 MHz, 94.33 W",
+        "2026/12/13 22:08:53.337, 2002 MiB, 14 %, 2520 MHz, 94.98 W",
+        "2026/12/13 22:08:55.337, 3372 MiB, 18 %, 2520 MHz, 95.78 W",
+        "2026/12/13 22:08:57.338, 4714 MiB, 20 %, 2520 MHz, 95.01 W",
+        "2026/12/13 22:08:59.338, 5972 MiB, 24 %, 2520 MHz, 95.06 W",
+        "2026/12/13 22:09:01.338, 6994 MiB, 12 %, 2520 MHz, 67.84 W",
+        "2026/12/13 22:09:03.339, 7388 MiB, 20 %, 2760 MHz, 154.25 W",
+        "2026/12/13 22:09:05.339, 8272 MiB, 100 %, 2745 MHz, 239.15 W",
+        "2026/12/13 22:09:07.340, 8780 MiB, 99 %, 2745 MHz, 329.56 W",
+        "2026/12/13 22:09:09.340, 8792 MiB, 100 %, 2745 MHz, 329.59 W",
+        "2026/12/13 22:09:11.341, 8800 MiB, 66 %, 2745 MHz, 330.79 W",
+        "2026/12/13 22:09:13.341, 8800 MiB, 98 %, 2745 MHz, 329.80 W",
+        "2026/12/13 22:09:15.341, 9324 MiB, 97 %, 2745 MHz, 330.93 W",
+        "2026/12/13 22:09:17.342, 9332 MiB, 14 %, 2760 MHz, 125.64 W",
+        "2026/12/13 22:09:19.342, 1477 MiB, 17 %, 2760 MHz, 110.23 W",
+        "2026/12/13 22:09:21.343, 1477 MiB, 15 %, 2520 MHz, 94.44 W",
+        "2026/12/13 22:09:23.343, 1477 MiB, 17 %, 2520 MHz, 94.55 W",
+        "2026/12/13 22:09:25.343, 1868 MiB, 14 %, 2520 MHz, 92.86 W",
+        "2026/12/13 22:09:27.344, 1888 MiB, 17 %, 2520 MHz, 94.82 W",
+        "2026/12/13 22:09:29.344, 2150 MiB, 15 %, 2520 MHz, 95.06 W",
+        "2026/12/13 22:09:31.344, 3894 MiB, 15 %, 2520 MHz, 94.33 W",
+        "2026/12/13 22:09:33.345, 5212 MiB, 18 %, 2520 MHz, 93.80 W",
+        "2026/12/13 22:09:35.345, 6882 MiB, 14 %, 2520 MHz, 93.55 W",
+        "2026/12/13 22:09:37.346, 7026 MiB, 17 %, 2520 MHz, 93.71 W",
+        "2026/12/13 22:09:39.346, 7818 MiB, 20 %, 2760 MHz, 119.59 W",
+        "2026/12/13 22:09:41.346, 8440 MiB, 100 %, 2745 MHz, 320.52 W",
+        "2026/12/13 22:09:43.347, 8792 MiB, 68 %, 2745 MHz, 332.96 W",
+        "2026/12/13 22:09:45.347, 8792 MiB, 98 %, 2745 MHz, 331.61 W",
+        "2026/12/13 22:09:47.348, 8800 MiB, 96 %, 2745 MHz, 328.83 W",
+        "2026/12/13 22:09:49.348, 8808 MiB, 100 %, 2745 MHz, 328.96 W",
+        "2026/12/13 22:09:51.348, 9332 MiB, 99 %, 2745 MHz, 332.19 W",
+        "2026/12/13 22:09:53.349, 1477 MiB, 100 %, 2760 MHz, 119.81 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2199.0415528416634,
+        "decode_ms": 731.9670654833317,
+        "wall_ms": 2965.1529230177402
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.4093419909477,
+          "decode_ms": 151.20870247483253,
+          "wall_ms": 504.4357515871525
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 530.3220376372337,
+          "decode_ms": 225.06162151694298,
+          "wall_ms": 789.8469492793083
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.54562696814537,
+          "decode_ms": 142.84955337643623,
+          "wall_ms": 508.6098127067089
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.4747655391693,
+          "decode_ms": 230.17334938049316,
+          "wall_ms": 581.8118825554848
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 312.9507228732109,
+          "decode_ms": 150.4252664744854,
+          "wall_ms": 498.8786056637764
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 312.3868405818939,
+          "decode_ms": 227.07600519061089,
+          "wall_ms": 573.8584212958813
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 325.6574682891369,
+          "decode_ms": 144.92853358387947,
+          "wall_ms": 504.67803329229355
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 318.89211758971214,
+          "decode_ms": 224.22731667757034,
+          "wall_ms": 576.7752192914486
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.3701854646206,
+          "decode_ms": 145.26066556572914,
+          "wall_ms": 496.1860738694668
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 329.4734098017216,
+          "decode_ms": 232.75358602404594,
+          "wall_ms": 595.7331880927086
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.5851445198059,
+          "decode_ms": 144.6685492992401,
+          "wall_ms": 500.2789609134197
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 321.056604385376,
+          "decode_ms": 234.04322564601898,
+          "wall_ms": 590.7847136259079
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.29771837592125,
+          "decode_ms": 134.88438725471497,
+          "wall_ms": 493.2335875928402
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 307.2940744459629,
+          "decode_ms": 226.99667513370514,
+          "wall_ms": 567.7494443953037
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 311.86793372035027,
+          "decode_ms": 148.80284667015076,
+          "wall_ms": 498.2630982995033
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 330.1350846886635,
+          "decode_ms": 230.61532899737358,
+          "wall_ms": 597.5600592792034
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.84149155020714,
+          "decode_ms": 152.0288586616516,
+          "wall_ms": 509.1381259262562
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 314.00350853800774,
+          "decode_ms": 230.3372584283352,
+          "wall_ms": 577.7882263064384
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.1980943083763,
+          "decode_ms": 147.77598157525063,
+          "wall_ms": 504.1268393397331
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.29198652505875,
+          "decode_ms": 223.37041422724724,
+          "wall_ms": 577.0564898848534
+        }
+      ]
+    },
+    "ada-CleanStable": {
+      "raw_sha256": "097c354def94b4e71565f893aac2a08cb43676165f343244c6a7c15359dc8053",
+      "python": "3.12.12",
+      "summary": {
+        "prefill_ms": 322.0503907650709,
+        "prefill_p95_ms": 332.16850087046623,
+        "committed_ms": 9.369195327162743,
+        "p95_committed_ms": 11.52040921151638,
+        "p50_ms": 537.6230049878359,
+        "p95_ms": 592.5679095089436,
+        "sampled_peak_bytes": 7563138882,
+        "committed": 400,
+        "head_calls": 200,
+        "proposed": 540,
+        "accepted": 220,
+        "decode_tps": 106.73275186192839
+      },
+      "comparison": null,
+      "trace": [
+        "2026/12/13 22:06:12.850, 1888 MiB, 20 %, 2520 MHz, 93.43 W",
+        "2026/12/13 22:06:14.856, 2150 MiB, 25 %, 2520 MHz, 95.58 W",
+        "2026/12/13 22:06:16.857, 3614 MiB, 18 %, 2520 MHz, 93.91 W",
+        "2026/12/13 22:06:18.857, 4962 MiB, 23 %, 2520 MHz, 97.59 W",
+        "2026/12/13 22:06:20.857, 6882 MiB, 21 %, 2520 MHz, 95.68 W",
+        "2026/12/13 22:06:22.858, 6994 MiB, 17 %, 2520 MHz, 94.29 W",
+        "2026/12/13 22:06:24.858, 7388 MiB, 5 %, 2760 MHz, 155.71 W",
+        "2026/12/13 22:06:26.859, 7998 MiB, 93 %, 2745 MHz, 229.03 W",
+        "2026/12/13 22:06:28.859, 8096 MiB, 100 %, 2745 MHz, 329.71 W",
+        "2026/12/13 22:06:30.860, 8096 MiB, 98 %, 2745 MHz, 328.92 W",
+        "2026/12/13 22:06:32.860, 8096 MiB, 99 %, 2745 MHz, 332.62 W",
+        "2026/12/13 22:06:34.860, 8096 MiB, 93 %, 2745 MHz, 328.83 W",
+        "2026/12/13 22:06:36.861, 8096 MiB, 100 %, 2745 MHz, 330.30 W",
+        "2026/12/13 22:06:38.861, 8096 MiB, 17 %, 2760 MHz, 119.28 W",
+        "2026/12/13 22:06:40.861, 1477 MiB, 17 %, 2760 MHz, 112.46 W",
+        "2026/12/13 22:06:42.862, 1477 MiB, 15 %, 2520 MHz, 95.21 W",
+        "2026/12/13 22:06:44.864, 1868 MiB, 17 %, 2520 MHz, 97.92 W",
+        "2026/12/13 22:06:46.864, 1868 MiB, 14 %, 2520 MHz, 94.92 W",
+        "2026/12/13 22:06:48.864, 1888 MiB, 15 %, 2520 MHz, 94.18 W",
+        "2026/12/13 22:06:50.865, 2900 MiB, 41 %, 2520 MHz, 93.98 W",
+        "2026/12/13 22:06:52.865, 4242 MiB, 18 %, 2520 MHz, 95.96 W",
+        "2026/12/13 22:06:54.866, 5470 MiB, 29 %, 2520 MHz, 102.04 W",
+        "2026/12/13 22:06:56.866, 6994 MiB, 15 %, 2520 MHz, 95.02 W",
+        "2026/12/13 22:06:58.866, 7334 MiB, 21 %, 2520 MHz, 94.46 W",
+        "2026/12/13 22:07:00.867, 8226 MiB, 68 %, 2745 MHz, 176.08 W",
+        "2026/12/13 22:07:02.867, 8778 MiB, 91 %, 2745 MHz, 315.55 W",
+        "2026/12/13 22:07:04.867, 8792 MiB, 100 %, 2745 MHz, 329.77 W",
+        "2026/12/13 22:07:06.868, 8800 MiB, 100 %, 2745 MHz, 333.37 W",
+        "2026/12/13 22:07:08.868, 8800 MiB, 93 %, 2745 MHz, 332.39 W",
+        "2026/12/13 22:07:10.868, 9320 MiB, 99 %, 2745 MHz, 330.02 W",
+        "2026/12/13 22:07:12.869, 9332 MiB, 14 %, 2745 MHz, 283.66 W",
+        "2026/12/13 22:07:14.869, 1477 MiB, 15 %, 2760 MHz, 122.27 W",
+        "2026/12/13 22:07:16.869, 1477 MiB, 14 %, 2520 MHz, 104.48 W",
+        "2026/12/13 22:07:18.870, 1477 MiB, 16 %, 2520 MHz, 94.98 W",
+        "2026/12/13 22:07:20.870, 1477 MiB, 14 %, 2520 MHz, 93.36 W",
+        "2026/12/13 22:07:22.870, 1477 MiB, 21 %, 2520 MHz, 94.55 W",
+        "2026/12/13 22:07:24.871, 1477 MiB, 15 %, 2520 MHz, 94.20 W",
+        "2026/12/13 22:07:26.871, 1477 MiB, 14 %, 2520 MHz, 93.62 W",
+        "2026/12/13 22:07:28.871, 1868 MiB, 22 %, 2520 MHz, 96.53 W",
+        "2026/12/13 22:07:30.872, 1868 MiB, 14 %, 2520 MHz, 94.56 W",
+        "2026/12/13 22:07:32.872, 1888 MiB, 18 %, 2520 MHz, 94.61 W",
+        "2026/12/13 22:07:34.873, 2150 MiB, 20 %, 2520 MHz, 91.57 W",
+        "2026/12/13 22:07:36.873, 3568 MiB, 17 %, 2520 MHz, 93.60 W",
+        "2026/12/13 22:07:38.873, 4894 MiB, 17 %, 2520 MHz, 92.50 W",
+        "2026/12/13 22:07:40.874, 6882 MiB, 17 %, 2520 MHz, 92.29 W",
+        "2026/12/13 22:07:42.875, 6994 MiB, 17 %, 2520 MHz, 94.21 W",
+        "2026/12/13 22:07:44.875, 7388 MiB, 21 %, 2760 MHz, 154.11 W",
+        "2026/12/13 22:07:46.875, 8258 MiB, 53 %, 2760 MHz, 189.22 W",
+        "2026/12/13 22:07:48.876, 8784 MiB, 89 %, 2745 MHz, 337.66 W",
+        "2026/12/13 22:07:50.876, 8800 MiB, 100 %, 2745 MHz, 332.16 W",
+        "2026/12/13 22:07:52.876, 9322 MiB, 78 %, 2745 MHz, 330.35 W",
+        "2026/12/13 22:07:54.877, 9338 MiB, 100 %, 2745 MHz, 330.92 W",
+        "2026/12/13 22:07:56.877, 9342 MiB, 100 %, 2745 MHz, 327.03 W",
+        "2026/12/13 22:07:58.877, 9342 MiB, 13 %, 2760 MHz, 221.53 W"
+      ],
+      "warmup": {
+        "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+        "start": 130165,
+        "input_tokens": 887,
+        "committed": 20,
+        "prefill_ms": 2597.0778949558735,
+        "decode_ms": 718.4618450701237,
+        "wall_ms": 3353.2832376658916
+      },
+      "measured": [
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 314.03253972530365,
+          "decode_ms": 147.73399382829666,
+          "wall_ms": 498.3980245888233
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 540.1221066713333,
+          "decode_ms": 224.26675632596016,
+          "wall_ms": 798.3481176197529
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 313.8722665607929,
+          "decode_ms": 150.54719895124435,
+          "wall_ms": 500.1445710659027
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 325.2023793756962,
+          "decode_ms": 223.63966703414917,
+          "wall_ms": 585.6655538082123
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 324.3587613105774,
+          "decode_ms": 143.81785318255424,
+          "wall_ms": 503.8112439215183
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.29648530483246,
+          "decode_ms": 223.93500804901123,
+          "wall_ms": 581.1554230749607
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.01287895441055,
+          "decode_ms": 144.43984255194664,
+          "wall_ms": 502.910815179348
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 332.16850087046623,
+          "decode_ms": 226.40571370720863,
+          "wall_ms": 592.3931822180748
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 309.632383286953,
+          "decode_ms": 152.06289663910866,
+          "wall_ms": 498.5507242381573
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 325.2090625464916,
+          "decode_ms": 229.02920097112656,
+          "wall_ms": 589.0389047563076
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.80766355991364,
+          "decode_ms": 147.14626222848892,
+          "wall_ms": 502.4491809308529
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 316.8930485844612,
+          "decode_ms": 229.65338826179504,
+          "wall_ms": 580.1950059831142
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 325.4973329603672,
+          "decode_ms": 150.7856920361519,
+          "wall_ms": 510.56184992194176
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 306.1111643910408,
+          "decode_ms": 223.62904250621796,
+          "wall_ms": 564.68416005373
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 310.8654394745827,
+          "decode_ms": 147.5391574203968,
+          "wall_ms": 494.05337870121
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 314.9239905178547,
+          "decode_ms": 230.4081842303276,
+          "wall_ms": 582.9205513000488
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 319.65769827365875,
+          "decode_ms": 148.6883908510208,
+          "wall_ms": 505.4114945232868
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.18747586011887,
+          "decode_ms": 230.8148853480816,
+          "wall_ms": 588.8854973018169
+        },
+        {
+          "image_sha256": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 322.0879025757313,
+          "decode_ms": 146.8033827841282,
+          "wall_ms": 505.5459178984165
+        },
+        {
+          "image_sha256": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+          "start": 130165,
+          "input_tokens": 887,
+          "committed": 20,
+          "prefill_ms": 328.44555750489235,
+          "decode_ms": 226.33161395788193,
+          "wall_ms": 592.5679095089436
+        }
+      ]
+    }
+  },
+  "local_http": [
+    {
+      "ms": 3244.248,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 447.869,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 458.579,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 429.775,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 445.749,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 436.241,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 439.303,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 433.366,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 443.276,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 437.999,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 428.741,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 427.023,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 438.241,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 431.804,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 435.937,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 429.039,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 448.888,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 441.207,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 438.636,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 436.545,
+      "image": "e9b01e3c3ec26055cf89ab4a80aeef69cc68fc63f396a15941c7574cf31e0c27",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    },
+    {
+      "ms": 439.18,
+      "image": "813a58fb9e39ea4dae9dee1f328817663f4c1d65ec0f54eeb3674b2425b38f39",
+      "usage": {
+        "prompt_tokens": 916,
+        "completion_tokens": 20,
+        "total_tokens": 936
+      }
+    }
+  ]
+}
