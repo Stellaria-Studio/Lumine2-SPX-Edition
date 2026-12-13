@@ -18,10 +18,10 @@ from basicx_workload.live_settings import LiveSettings
 from basicx_workload.window_overlay import OwnerDraw, WindowOutputOverlay
 from .desktop_api import (FAILED, READY, STOPPED, THINKING_COMPLETE, THINKING_STREAMING,
                           Options, Snapshot, install_root, sdk_library, verify_window)
-from .model_store import LABELS, MANIFEST, choices, install_choice, probe_device
+from .model_store import LABELS, MANIFEST, download_options, download_choice, install_choice, probe_device
 
 
-TITLE = 'Lumine 2 SPX Edition    ·    0B01'
+TITLE = 'Lumine 2 SPX Edition    ·    0B01.2'
 PROMPT, SETTINGS = 0x8001, 0x8002
 OBSERVATION_HEIGHTS = (0,360,720)
 TEXT, MUTED, MINT = (234,237,244),(157,166,184),(172,233,215)
@@ -166,7 +166,7 @@ class Desktop:
         gui.ShowWindow(self.picker,con.SW_SHOWNORMAL)
         gui.SetFocus(self.listbox)
         if not self.model_ready:
-            result = gui.MessageBox(self.picker,'选择推理设备\n\n是    本机推理，选择模型或复用已有缓存。\n否    局域网，导入配对文件进行单帧预览。\n取消    先浏览服务器和窗口。',TITLE,con.MB_YESNOCANCEL)
+            result = gui.MessageBox(self.picker,'选择推理设备\n\n是    选择模型，下载权重或使用本机推理。\n否    局域网，导入配对文件，可选连续操作或单帧预览。\n取消    先浏览服务器和窗口。',TITLE,con.MB_YESNOCANCEL)
             if result==con.IDYES:
                 self.open_models()
             elif result==con.IDNO:
@@ -271,7 +271,7 @@ class Desktop:
     def connection_menu(self):
         menu = gui.CreateMenu()
         connection = gui.CreatePopupMenu()
-        for ident,label in ((20,'本机推理'),(21,'连接已配对的服务器…'),(22,'发现局域网服务器')):
+        for ident,label in ((20,'本机推理'),(21,'连接已配对的服务器…'),(22,'发现局域网服务器'),(24,'仅发送单帧预览…')):
             gui.AppendMenu(connection,con.MF_STRING,ident,label)
         gui.AppendMenu(menu,con.MF_POPUP,connection,'连接')
         for ident,label in ((16,'模型管理'),(15,'设置'),(23,'帮助')):
@@ -374,7 +374,7 @@ class Desktop:
         self.remote_busy = False
         if kind=='connected':
             self.remote_config,health,ms = value
-            gui.SetWindowText(self.attach_button,'发送单帧预览')
+            gui.SetWindowText(self.attach_button,'开始远程操作')
             self.report(f"LAN   ·   {health['engine']}   ·   上下文 {health['max_len']:,}   ·   握手 {ms} ms")
         elif kind=='frame':
             self.report(value[0])
@@ -389,10 +389,7 @@ class Desktop:
     def attach(self):
         if self.remote_busy:
             return
-        if self.remote_config:
-            self.network('frame')
-            return
-        if not self.model_ready or self.models:
+        if self.models or (not self.remote_config and not self.model_ready):
             self.open_models()
             return
         index = gui.SendMessage(self.listbox,con.LB_GETCURSEL,0,0)
@@ -404,10 +401,26 @@ class Desktop:
         except RuntimeError as problem:
             self.report(str(problem))
             return
+        if self.remote_config:
+            if self.session:
+                self.report('请先结束上一次捕获。')
+                return
+            notice = (f'允许对窗口「{name}」执行远程任务？\n\n'
+                      '输入任务后会重置此配对的上下文，持续发送窗口画面和任务，并在本机执行返回的键鼠动作。'
+                      '请仅选择可信应用，避免敏感内容。\n\nF10 暂停或恢复，失焦时停止输入。')
+            if gui.MessageBox(self.picker,notice,TITLE,con.MB_YESNO|con.MB_DEFBUTTON2)!=con.IDYES:
+                return
+            try:
+                verify_window(hwnd,pid)
+            except RuntimeError as problem:
+                self.report(str(problem))
+                return
         self.detach()
         if gui.IsIconic(hwnd):
             gui.ShowWindow(hwnd,con.SW_RESTORE)
-        if self.sdk.bx_live_open(hwnd,C.byref(self.session))!=0:
+        result = (self.sdk.bx_live_open_paired(hwnd,str(self.remote_config),C.byref(self.session))
+                  if self.remote_config else self.sdk.bx_live_open(hwnd,C.byref(self.session)))
+        if result!=0:
             self.report('无法连接所选窗口，请重新选择')
             return
         self.target = hwnd,pid
@@ -416,6 +429,10 @@ class Desktop:
             self.report('无法初始化模型参数')
             return
         self.hotkey = bool(user32.RegisterHotKey(self.picker,1,0x4000,con.VK_F10))
+        if self.remote_config and not self.hotkey:
+            self.detach()
+            self.report('无法注册 F10，已取消远程操作。')
+            return
         self.report(f'正在捕获 {name}')
         gui.EnableWindow(self.stop_button,True)
         gui.EnableWindow(self.toggle_button,True)
@@ -538,7 +555,9 @@ class Desktop:
     def picker_event(self, hwnd, message, wp, lp):
         if message==con.WM_COMMAND:
             control, code = wp&0xFFFF,(wp>>16)&0xFFFF
-            if control==20 and not self.remote_busy:
+            if control==20 and self.session:
+                self.report('请先结束当前捕获。')
+            elif control==20 and not self.remote_busy:
                 self.remote_config = None
                 gui.SetWindowText(self.attach_button,'捕获所选窗口')
                 self.report('本机推理')
@@ -548,8 +567,13 @@ class Desktop:
                 self.network('connect')
             elif control==22:
                 self.network('discover')
+            elif control==24:
+                if self.remote_config:
+                    self.network('frame')
+                else:
+                    self.report('请先连接已配对的服务器。')
             elif control==23:
-                gui.MessageBox(hwnd,'本机模式用 F10 暂停或恢复。LAN 预览仅在确认后向已配对服务器发送一帧，不执行输入。',TITLE,con.MB_OK)
+                gui.MessageBox(hwnd,'F10 暂停或恢复。远程操作会发送所选窗口画面并执行返回的动作，采样由服务器控制。连接菜单中的单帧预览只显示结果。',TITLE,con.MB_OK)
             elif control==11:
                 self.refresh()
             elif control==12 or (control==10 and code==con.LBN_DBLCLK):
@@ -592,8 +616,8 @@ class Desktop:
         return 0
 
     def open_models(self):
-        if self.remote_config or self.remote_busy:
-            self.report('LAN 模式请在服务器端选择和下载模型。')
+        if self.remote_busy:
+            self.report('请等待当前局域网请求结束。')
             return
         if self.session:
             self.report('请先结束当前捕获，再切换模型。')
@@ -609,6 +633,9 @@ class Desktop:
         self.model_field = self.control(self.models,'COMBOBOX','',(24,108,488,168),ident=19,
                                         style=con.CBS_DROPDOWNLIST|con.WS_TABSTOP|con.WS_VSCROLL)
         self.progress = self.control(self.models,'STATIC','',(25,159,484,74),font=self.caption)
+        self.folder = self.control(self.models,'BUTTON','打开目录',(24,247,115,38),ident=20,style=con.WS_TABSTOP)
+        self.cached_folder = None
+        gui.EnableWindow(self.folder,False)
         self.control(self.models,'BUTTON','取消',(262,247,88,38),ident=con.IDCANCEL,style=con.WS_TABSTOP)
         self.download = self.control(self.models,'BUTTON','下载并使用',(362,247,150,38),
                                      ident=con.IDOK,style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
@@ -624,20 +651,20 @@ class Desktop:
         def detect():
             try:
                 device = probe_device()
-                queue.put(('choices',(device,choices(install_root(),device))))
+                queue.put(('choices',(device,download_options(install_root(),device,paired=bool(self.remote_config)))))
             except Exception as problem:
                 queue.put(('failure',str(problem)))
 
         Thread(target=detect,daemon=True).start()
 
     def model_selection(self):
+        gui.EnableWindow(self.folder,False)
         index = gui.SendMessage(self.model_field,con.CB_GETCURSEL,0,0)
-        key,reason,allowed = (self.model_options[index] if 0<=index<len(self.model_options)
-                              else (None,'请先选择模型',False))
-        gui.EnableWindow(self.download,allowed and self.cancel_download is None)
-        gui.SetWindowText(self.progress,'已安装的版本会直接校验并复用。首次下载支持断点续传。'
-                          if allowed else reason)
-        return key if allowed else None
+        option = self.model_options[index] if 0<=index<len(self.model_options) else None
+        gui.EnableWindow(self.download,option is not None and self.cancel_download is None)
+        gui.SetWindowText(self.download,'下载并使用' if option and option.local else '仅下载')
+        gui.SetWindowText(self.progress,option.detail if option else '请先选择模型')
+        return option
 
     def model_progress(self):
         while self.models and not self.model_jobs.empty():
@@ -645,12 +672,15 @@ class Desktop:
             if kind=='choices':
                 self.device,self.model_options = data
                 gui.SetWindowText(self.device_label,self.device[0])
-                recommended = next((i for i,row in enumerate(self.model_options) if row[2]),-1)
-                for i,(key,reason,_) in enumerate(self.model_options):
-                    prefix = '推荐  ·  ' if i==recommended else ''
-                    item = f'{prefix}{LABELS[key]}    {reason}'
+                recommended = 0
+                for i,option in enumerate(self.model_options):
+                    if option.recommended:
+                        recommended = i
+                    prefix = '推荐下载  ·  ' if option.recommended else ''
+                    mode = '本机可用' if option.local else '仅下载'
+                    item = f'{prefix}{LABELS[option.key]}    {option.size}    {mode}'
                     gui.SendMessage(self.model_field,con.CB_ADDSTRING,0,item)
-                gui.SendMessage(self.model_field,con.CB_SETCURSEL,max(0,recommended),0)
+                gui.SendMessage(self.model_field,con.CB_SETCURSEL,recommended,0)
                 self.model_selection()
             elif kind=='progress':
                 gui.SetWindowText(self.progress,data)
@@ -659,7 +689,15 @@ class Desktop:
                 gui.EnableWindow(self.model_field,True)
                 self.model_selection()
                 gui.SetWindowText(self.progress,data)
-            else:
+            elif kind=='cached':
+                self.cancel_download = None
+                gui.EnableWindow(self.model_field,True)
+                self.model_selection()
+                key,path = data
+                self.cached_folder = path.parent if path.is_file() else path
+                gui.EnableWindow(self.folder,True)
+                gui.SetWindowText(self.progress,f'{LABELS[key]} 已校验并保存，未切换本机模型。\n{path}')
+            elif kind=='ready':
                 self.cancel_download = None
                 self.model_ready = True
                 self.report(f'{LABELS[data]} 已就绪  ·  F10 暂停或恢复任务')
@@ -670,13 +708,19 @@ class Desktop:
             return self.draw_control(wp,lp)
         if message in (con.WM_CTLCOLORSTATIC,con.WM_CTLCOLORLISTBOX):
             return self.control_color(message,wp)
-        if message==con.WM_COMMAND and wp&0xffff==19 and wp>>16==con.CBN_SELCHANGE:
+        if message==con.WM_COMMAND and wp&0xffff==20 and self.cached_folder:
+            import os
+            try:
+                os.startfile(str(self.cached_folder))
+            except OSError as error:
+                gui.SetWindowText(self.progress,str(error))
+        elif message==con.WM_COMMAND and wp&0xffff==19 and wp>>16==con.CBN_SELCHANGE:
             self.model_selection()
         elif message==con.WM_COMMAND and wp&0xffff==con.IDOK:
             if self.cancel_download:
                 return 0
-            key = self.model_selection()
-            if not key:
+            option = self.model_selection()
+            if option is None:
                 return 0
             stop = self.cancel_download = Event()
             queue = self.model_jobs
@@ -686,9 +730,14 @@ class Desktop:
 
             def download():
                 try:
-                    install_choice(install_root(),key,self.device,
-                                   lambda text:queue.put(('progress',text)),stop.is_set)
-                    queue.put(('ready',key))
+                    def progress(text):
+                        queue.put(('progress',text))
+                    if option.local:
+                        install_choice(install_root(),option.key,self.device,progress,stop.is_set)
+                        queue.put(('ready',option.key))
+                    else:
+                        path = download_choice(install_root(),option.key,progress,stop.is_set)
+                        queue.put(('cached',(option.key,path)))
                 except Exception as problem:
                     queue.put(('failure',str(problem)))
 

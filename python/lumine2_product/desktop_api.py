@@ -42,6 +42,7 @@ def verify_window(hwnd, pid):
 def sdk_library(root=None):
     sdk = C.CDLL(str((install_root() if root is None else Path(root))/'BasicXLive.dll'))
     signatures = {
+        'open_paired': (C.c_size_t, C.c_wchar_p, C.POINTER(C.c_void_p)),
         'open': (C.c_size_t, C.POINTER(C.c_void_p)),
         'prompt': (C.c_void_p, C.c_char_p, C.c_uint32),
         'set_enabled': (C.c_void_p, C.c_uint32),

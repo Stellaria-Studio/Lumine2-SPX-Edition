@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <stddef.h>
 
 #ifdef BASICX_LIVE_EXPORTS
 #define BX_LIVE_API __declspec(dllexport)
@@ -71,6 +72,10 @@ typedef struct bx_live_snapshot {
 /* One caller thread per session. The selected HWND must remain owned by the
    same process. Capture attaches immediately; the first prompt starts work. */
 BX_LIVE_API int bx_live_open(uintptr_t window, bx_live_session **session);
+/* Desktop 0B01.2+. After explicit local consent, attach to a paired server
+   using the absolute client.json path. Input is restricted to this window.
+   The first task resets this client's inference context. */
+BX_LIVE_API int bx_live_open_paired(uintptr_t window, const wchar_t *config, bx_live_session **session);
 /* A valid UTF-8 task or follow-up, at most 4096 bytes. */
 BX_LIVE_API int bx_live_prompt(bx_live_session *session, const char *prompt, uint32_t bytes);
 /* Pause releases tracked controls. Resume waits for a fresh observation. */

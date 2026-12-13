@@ -71,14 +71,14 @@ The .spx containers require a compatible reader or runtime. They are not directl
 
 | Package | Download | Setup |
 | --- | --- | --- |
-| Windows x64 Desktop 0B01.1 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.1-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.1-Windows-x64.zip.sha256) | [Windows guide](WINDOWS.md) |
+| Windows x64 Desktop 0B01.2 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.2-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.2-Windows-x64.zip.sha256) | [Windows guide](WINDOWS.md) |
 | Windows x64 Server | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Windows-x64.zip) | [Windows guide](WINDOWS.md) |
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) | [Linux guide](LINUX.md) |
 | macOS arm64 Server (Experimental) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal guide](METAL.md) |
 | Integration SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-SDK.zip) | [SDK documentation](sdk/README.md) |
 | Backend SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [Backend documentation](backend/README.md) |
 
-Verify desktop 0B01.1 with its own SHA-256 above. For other builds see the [original Windows, Mac and SDK SHA-256 list](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) or the [Linux SHA-256 file](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) before extraction. Models are downloaded separately. The desktop and server packages require their matching runtime and model assets.
+Verify desktop 0B01.2 with its own SHA-256 above. For other builds see the [original Windows, Mac and SDK SHA-256 list](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) or the [Linux SHA-256 file](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) before extraction. Models are downloaded separately. The desktop and server packages require their matching runtime and model assets.
 
 ## Hardware support
 
@@ -101,7 +101,7 @@ A tested GPU is a reference configuration, not a guarantee for every device in t
 
 ### Local desktop
 
-**0B01.1 model downloads**. Open 模型 to download MP3.5b2, MP3.5b1, the official weights or MP3.5a on any GPU. AMD devices get a b2 download recommendation. 仅下载 verifies the files without changing the selected model. 打开目录 opens the cache. AMD users can use paired LAN preview for inference. Local AMD inference is unavailable.
+**0B01.2 model downloads**. Open 模型 to download MP3.5b2, MP3.5b1, the official weights or MP3.5a on any GPU. AMD devices get a b2 download recommendation. 仅下载 verifies the files without changing the selected model. 打开目录 opens the cache. AMD users can use a paired LAN server for inference. Local AMD inference is unavailable.
 
 1. Extract the complete Windows desktop ZIP to a writable directory, retaining its Runtime and Assets structure.
 2. Launch `Lumine 2 SPX Edition.exe`, choose Yes to open the model list, and select MP3.5b1 on the reference SM120 device. Select MP3.5a to reuse a verified legacy cache.
@@ -133,11 +133,11 @@ Run the example from its directory or use its full path. Check service capabilit
 
 ### Paired LAN mode
 
-The Windows client can discover a compatible server and submit confirmed observations without installing the model locally. Model provisioning and inference take place on the server.
+The Windows client can discover a compatible server and send observations and act on replies after local confirmation without installing the model locally. Model provisioning and inference take place on the server.
 
 Create a private pairing on the server according to [Windows](WINDOWS.md), [Linux](LINUX.md) or [Metal](METAL.md), securely transfer only the assigned client folder, independently verify the CA digest, and select its `client.json` in the Connection (连接) menu.
 
-**Build 0B01 LAN mode is a single-frame preview.** Discovery does not grant access; each request requires confirmation, and late responses are for inspection only. Remote game input, unattended control and automatic replay are not enabled. Do not expose the plain loopback HTTP service to the network.
+**Desktop 0B01.2** supports continuous paired control. Use a Windows b1 server or Linux b2 with `--rolling` for action feedback and history. Open 连接, import the assigned client.json, select an authorized window and click 开始远程操作. Confirm the target and enter a task in the overlay. The client sends window observations and executes validated actions locally. F10 pauses or resumes. Switching away interrupts input. Stop capture to end the session. For observation only, choose 连接 → 仅发送单帧预览. Never expose plain loopback HTTP.
 
 ## Performance
 

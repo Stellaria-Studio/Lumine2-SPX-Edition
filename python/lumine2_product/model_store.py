@@ -161,7 +161,9 @@ def parse_catalog(data):
             if not release.container:
                 raise ValueError('新版本需要已封装的 SPX 权重')
         targets = item['targets']
-        if (not isinstance(targets,dict) or not targets or
+        download_only = item.get('download_only',False)
+        if (not isinstance(targets,dict) or type(download_only) is not bool or
+                bool(targets)==download_only or
                 any(not re.fullmatch(r'(?:cuda-sm\d{2,3}|metal-m[45])',target) or
                     type(limit) is not int or not 0<limit<=131072 for target,limit in targets.items())):
             raise ValueError('缺少已验证设备的显存需求')
@@ -211,12 +213,29 @@ def probe_device():
                 return name,'cuda-sm'+cc.replace('.',''),int(memory)
     except (ValueError,OSError,subprocess.SubprocessError):
         pass
-    return '尚未确认单一执行设备','',0
+    if os.name=='nt':
+        # A display adapter can recommend a download. Only a validated runtime
+        # target from the probe above is eligible for local CUDA execution.
+        try:
+            import win32api
+            for i in range(32):
+                adapter = win32api.EnumDisplayDevices(None,i)
+                if adapter.StateFlags & 1 and ('VEN_1002' in adapter.DeviceID.upper() or
+                                               'AMD RADEON' in adapter.DeviceString.upper()):
+                    return adapter.DeviceString,'amd',0
+        except Exception:
+            # pywintypes.error also signals the end of the adapter list.
+            pass
+    return '未识别到可用的本机推理设备','',0
 
 
 def choices(root, device):
+    """Execution eligibility, also used for unattended server startup."""
+    return _execution_choices(catalog(root),device)
+
+
+def _execution_choices(versions, device):
     _,target,capacity = device
-    versions = catalog(root)
     order = ['MP3.5b1','MP3.5b2','official']
     if target!='cuda-sm120':
         order[:2] = reversed(order[:2])
@@ -228,13 +247,55 @@ def choices(root, device):
             result.append((key,'尚未发布',False))
             continue
         release,targets = versions[key]
-        if targets and target not in targets:
+        if not targets and set(versions)!={'MP3.5a'}:
+            result.append((key,'当前运行包仅支持下载',False))
+        elif targets and target not in targets:
             result.append((key,'此设备暂无合格方案',False))
         elif targets.get(target,0)>capacity:
             result.append((key,f'至少需要 {targets[target]} MiB',False))
         else:
             result.append((key,f'{release.size/1e9:.2f} GB',True))
     return result
+
+
+@dataclass(frozen=True)
+class DownloadOption:
+    key: str
+    size: str
+    local: bool
+    recommended: bool
+    detail: str
+
+
+def download_options(root, device, *, paired=False):
+    """Every published file is downloadable, independent of the local backend."""
+    versions = catalog(root)
+    entries = [(key,note,ok) for key,note,ok in _execution_choices(versions,device)
+               if key in versions]
+    preferred = next((key for key,_,ok in entries if ok),None)
+    if not preferred and device[1] in ('amd','cuda-sm89','metal-m4','metal-m5'):
+        preferred = 'MP3.5b2'
+    options = []
+    for key,note,ok in entries:
+        if paired:
+            detail = '局域网模式只下载到本机。服务器需单独安装模型。'
+        elif ok:
+            detail = '本机可用。已下载的模型会先校验再复用。'
+        elif device[1]=='amd':
+            detail = '当前 Windows 版不支持 AMD 本机推理。可下载权重，或连接已配对的服务器。'
+        else:
+            detail = note+'。可下载权重，不会更改当前使用的模型。'
+        options.append(DownloadOption(key,f'{versions[key][0].size/1e9:.2f} GB',
+                                      ok and not paired,key==preferred,detail))
+    return options
+
+
+def download_choice(root, key, status, cancelled):
+    """Populate the verified model cache without changing the active selection."""
+    versions = catalog(root)
+    if key not in versions:
+        raise ValueError('此模型不在发行清单中')
+    return ensure_model(root,status,cancelled,release=versions[key][0])
 
 
 def install_choice(root, key, device, status, cancelled):

@@ -57,7 +57,8 @@ Use the server's private IPv4 address and an unused directory. Transfer only cli
 
 ```sh
 ./Pair.sh create 192.168.1.20 "$HOME/lumine-pair"
-./Start.sh --paired-endpoint "$HOME/lumine-pair/server/server.json"
+# Continuous control from desktop 0B01.2 · 连续动作与回执
+./Start.sh --rolling --paired-endpoint "$HOME/lumine-pair/server/server.json"
 # In another terminal or on the paired machine
 ./Pair.sh check "$HOME/lumine-pair/client-01/client.json" --frame /path/to/frame.png
 ```
@@ -65,3 +66,6 @@ Use the server's private IPv4 address and an unused directory. Transfer only cli
 See [measurements and scope](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/blob/main/BENCHMARKS.md). Technical preview only. Repetitive responses are possible. BasicX binaries are distributed under SCL-TP 1.0. See licenses/ for SASH and third-party notices. Model terms apply separately.
 
 Powered by BasicX, Stellaria Studio. The supplied SASH, Lumine client and prompt files originate from [Lumine Research](https://github.com/LumineResearch/Lumine2) under Apache 2.0. See licenses/SASH.txt and SDK-BINARY-NOTICE.md. Separately installed libraries retain their own terms.
+
+
+**Test scope / 实测范围**  4090 Linux → 5070 Windows returned six official-weight replies at 720p to an isolated input receiver. Our relayed connection took 11.7–20.9 s per turn. Use a low-latency LAN. The client drops late actions at the default 2.4 s deadline. The standalone official-weight endpoint has no cross-request history. 此次跨机测试使用隔离输入接收器，未控制真实游戏。中继连接下 6 次动作均会超时，请使用低延迟局域网。官方权重独立服务不保留跨请求历史。
