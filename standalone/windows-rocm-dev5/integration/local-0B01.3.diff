@@ -1,0 +1,70 @@
+--- a/spx_b2/client_b013/desktop.py
++++ b/spx_b2/client_b013/desktop.py
+@@ -9,7 +9,7 @@
+ HERE = Path(__file__).resolve().parent
+ sys.path.append(str(HERE.parent))
+ import task_runtime as client
+-import dev5_runtime as dev5
++import fast_runtime as dev5
+ client.components()
+ import task_picker as tasks
+ from lumine2_product import app, model_store as store
+@@ -32,7 +32,7 @@
+             raise ValueError("原始权重不完整，请检查 "+path.name)
+     for path in (tasks.PYTHON, tasks.HERE/"start_tasks.py",
+                  dev5.PYTHON, dev5.WORKER, dev5.SYSTEM, dev5.DLL, dev5.READER, dev5.SESSION,
+-                 dev5.REGISTRY/"reusehip.json"):
++                 dev5.OWNED_DLL, dev5.REGISTRY/"gpuhip.json"):
+         if not path.is_file():
+             raise FileNotFoundError("缺少本机任务程序 "+path.name)
+
+@@ -45,7 +45,7 @@
+     except (OSError, ValueError, KeyError) as exc:
+         return [replace(o,detail="ROCm 本机文件未就绪。"+str(exc)[:100]) if o.key==PROFILE else o
+                 for o in options]
+-    return [replace(o,local=True,recommended=False,detail="使用原始 MP3.5b2 SPX 和 dev5 常驻 HIP 引擎。校验后可连接星铁。")
++    return [replace(o,local=True,recommended=False,detail="使用原始 MP3.5b2 SPX 和 dev5 常驻 HIP 图引擎（ROCm 10.3）。校验后可连接星铁。")
+             if o.key==PROFILE else o for o in options]
+
+ def select(root, key, device, status, cancelled):
+@@ -135,7 +135,7 @@
+             self.rocm=supported(self.device)
+             if self.rocm:
+                 self.refresh()
+-                self.report("MP3.5b2 · dev5 HIP 已校验。连接星铁后，在浮窗提交任务。F10 中止。")
++                self.report("MP3.5b2 · dev5 HIP 图引擎 10.3 已校验。连接星铁后，在浮窗提交任务。F10 中止。")
+
+     def attach(self):
+         if self.remote_config or not self.rocm:
+--- a/spx_b2/dev5_engine.py
++++ b/spx_b2/dev5_engine.py
+@@ -5,7 +5,7 @@
+ import subprocess
+
+ import psutil
+-import dev5_runtime as rt
++import fast_runtime as rt
+ import full_hd
+
+
+--- a/spx_b2/task_dev5.py
++++ b/spx_b2/task_dev5.py
+@@ -3,7 +3,7 @@
+ from time import perf_counter
+
+ import dev5_engine
+-import dev5_runtime as rt
++import fast_runtime as rt
+ import live_worker as live
+ from task_model import _TaskGuard, _receipt
+ from task_policy import CONTINUE, objective as validate_objective
+@@ -52,7 +52,8 @@
+         output.mkdir(exist_ok=False)
+         guard = _TaskGuard(output, pid, stop)
+         report = dict(pid=pid, integrity=integrity, started=perf_counter(), steps=[], reason=None,
+-                      engine="dev5-mixed-hip", model_sha256=rt.SOURCE, module_sha256=rt.TRUSTED)
++                      engine=rt.ENGINE, model_sha256=rt.SOURCE, module_sha256=rt.TRUSTED,
++                      kernel_sha256=rt.OWNED)
+         try:
+             guard.check_target()
+             with dev5_engine.session(output) as worker:

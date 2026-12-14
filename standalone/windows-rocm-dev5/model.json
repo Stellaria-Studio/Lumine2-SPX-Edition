@@ -1,0 +1,87 @@
+{
+  "file": "Lumine2-SPX-MP3.5b2.spx",
+  "size": 4225697018,
+  "sha256": "c18c2237671dc759b1c2be836e9eb6895ef80eecef423721c53bbfb3623ad138",
+  "parts": [
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.001",
+      "size": 268435456,
+      "sha256": "4bd8af9191bad91187e235f7a39740dc1aa087612d79aa636f5db9ca6ca049d5"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.002",
+      "size": 268435456,
+      "sha256": "2c4b148fb4d79def92b0781bd8705f0b4b34d134b87124d12e7a80afd056d8ce"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.003",
+      "size": 268435456,
+      "sha256": "6def1b3aee35bcc87186412d1d9c1fc1d1a0e610a48e9c2619504b8d688a795d"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.004",
+      "size": 268435456,
+      "sha256": "25a04f5724cf524d7997cf61a751897750dff4af707b6b6347861c35ae1f8a56"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.005",
+      "size": 268435456,
+      "sha256": "c2921c84a7e25d1ef60afcee41154092f6fbc6a9a955640405435429a413647d"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.006",
+      "size": 268435456,
+      "sha256": "99faa4188d33f0d3bf60e6b2cdd1ae613506317efe6dd6bff272d441cb4b2905"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.007",
+      "size": 268435456,
+      "sha256": "77ff16dcb9360576d6d09d465bb2600f503495ffaeb4da54fdaef142337d4062"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.008",
+      "size": 268435456,
+      "sha256": "e0748c00accbf032ca9c6d3b6584ce59f1ba6f7aa2319da22bd95db6216593e1"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.009",
+      "size": 268435456,
+      "sha256": "711d77914a2d88a07bc91c924e3473ceddd22fbc2f6c04b2837ef95643950ad7"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.010",
+      "size": 268435456,
+      "sha256": "0a88c70f3f14218fb50735b405d5c9569ab4fc8b57bff529542b616e7b295572"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.011",
+      "size": 268435456,
+      "sha256": "5f16783fe3c8c0065427856ba2389e8a0970afb3e2b7722a0c48a59b7d7d0a41"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.012",
+      "size": 268435456,
+      "sha256": "3f519fc46468137ae1dabcab595f5d8460627db1bff42f5eba1afdb05b64f80a"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.013",
+      "size": 268435456,
+      "sha256": "74bc5c1c30cfd2c1e6d2855daa3e1f85675441e31959ce15219fc89d89d9f885"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.014",
+      "size": 268435456,
+      "sha256": "0b4db9eec396293aa3986bbd93ec85037aac7e4994a0dba6c35051c3af598538"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.015",
+      "size": 268435456,
+      "sha256": "5cf401462a624aad0e50fe900f40d280af85af9ea328235980cdce092855feb7"
+    },
+    {
+      "name": "Lumine2-SPX-MP3.5b2.spx.016",
+      "size": 199165178,
+      "sha256": "7ce11c1d0524e14147bdf42e722fd5db0fbfb8b18bdbb72c52e955b309415624"
+    }
+  ]
+}

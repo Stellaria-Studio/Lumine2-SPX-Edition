@@ -1,0 +1,15 @@
+# Keep builds, private prompts, images and derived data outside the source tree.
+*.gguf
+*.spx
+*.b2pack
+*.bin
+*.dll
+*.lib
+*.exe
+*.obj
+*.jpg
+*.png
+*.log
+*.txt
+*.json
+*.csv
