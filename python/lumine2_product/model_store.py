@@ -247,7 +247,9 @@ def _execution_choices(versions, device):
             result.append((key,'尚未发布',False))
             continue
         release,targets = versions[key]
-        if not targets and set(versions)!={'MP3.5a'}:
+        if target=='amd':
+            result.append((key,'AMD推理后端暂不支持',False))
+        elif not targets and set(versions)!={'MP3.5a'}:
             result.append((key,'当前运行包仅支持下载',False))
         elif targets and target not in targets:
             result.append((key,'此设备暂无合格方案',False))
@@ -282,7 +284,7 @@ def download_options(root, device, *, paired=False):
         elif ok:
             detail = '本机可用。已下载的模型会先校验再复用。'
         elif device[1]=='amd':
-            detail = '当前 Windows 版不支持 AMD 本机推理。可下载权重，或连接已配对的服务器。'
+            detail = 'AMD推理后端暂不支持。可下载权重或连接已配对的服务器。开发者请使用 Start-Backend-Test.py 联调。'
         else:
             detail = note+'。可下载权重，不会更改当前使用的模型。'
         options.append(DownloadOption(key,f'{versions[key][0].size/1e9:.2f} GB',

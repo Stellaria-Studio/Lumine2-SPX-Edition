@@ -21,7 +21,7 @@ from .desktop_api import (FAILED, READY, STOPPED, THINKING_COMPLETE, THINKING_ST
 from .model_store import LABELS, MANIFEST, download_options, download_choice, install_choice, probe_device
 
 
-TITLE = 'Lumine 2 SPX Edition    ·    0B01.2'
+TITLE = 'Lumine 2 SPX Edition    ·    0B01.3'
 PROMPT, SETTINGS = 0x8001, 0x8002
 OBSERVATION_HEIGHTS = (0,360,720)
 TEXT, MUTED, MINT = (234,237,244),(157,166,184),(172,233,215)
@@ -69,8 +69,23 @@ def windows():
     return sorted(targets,key=lambda entry:(entry[2].casefold(),entry[3],entry[0]))
 
 
+def capture_png(window,pid):
+    import cv2
+    from basicx_workload.window_capture import WindowCapture
+    verify_window(window,pid)
+    with WindowCapture(window,install_root()/'Assets'/'Native'/'Stellaria_BasicX_WindowCapture.dll') as capture:
+        pixels,stamp = capture.read(1900)
+        ok,png = cv2.imencode('.png',pixels,[cv2.IMWRITE_PNG_COMPRESSION,1])
+        if not ok:
+            raise ValueError('无法编码画面')
+    verify_window(window,pid)
+    return png.tobytes(),stamp
+
+
 class Desktop:
-    def __init__(self, *, record_overlay=False):
+    def __init__(self, *, record_overlay=False, backend=None):
+        self.backend = backend
+        self.cancel_test = Event()
         self.sdk = sdk_library()
         self.record_overlay = record_overlay
         self.instance = api.GetModuleHandle(None)
@@ -141,15 +156,21 @@ class Desktop:
 
     def run(self):
         self.picker = self.add_window('Lumine2SPX.Picker',TITLE,self.picker_event,(720,570))
-        self.connection_menu()
+        test = self.backend
+        if not test:
+            self.connection_menu()
+        else:
+            gui.SetWindowText(self.picker,TITLE+' · BasicX 后端联调')
         self.control(self.picker,'STATIC','选择游戏窗口',(30,25,640,42),font=self.heading)
-        self.control(self.picker,'STATIC','本机运行或通过「连接」使用已配对的局域网服务器。',(31,78,640,24))
+        self.control(self.picker,'STATIC',(
+            f'联调 · {test.backend} / {test.device} · 仅预览，不执行键鼠操作'
+            if test else '本机运行或通过「连接」使用已配对的局域网服务器。'),(31,78,640,24))
         self.listbox = self.control(self.picker,'LISTBOX','',(30,124,644,235),ident=10,
                                     style=con.LBS_NOTIFY|con.LBS_NOINTEGRALHEIGHT|con.WS_VSCROLL|con.WS_TABSTOP|
                                           con.LBS_OWNERDRAWFIXED|con.LBS_HASSTRINGS)
         gui.SendMessage(self.listbox,con.LB_SETITEMHEIGHT,0,51)
         self.control(self.picker,'BUTTON','刷新',(30,381,76,38),ident=11,style=con.WS_TABSTOP)
-        self.control(self.picker,'BUTTON','模型设置',(115,381,96,38),ident=15,style=con.WS_TABSTOP)
+        self.control(self.picker,'BUTTON','选择图片' if test else '模型设置',(115,381,96,38),ident=15,style=con.WS_TABSTOP)
         self.toggle_button = self.control(self.picker,'BUTTON','暂停 / 恢复',(220,381,100,38),ident=14,style=con.WS_TABSTOP)
         self.stop_button = self.control(self.picker,'BUTTON','结束捕获',(329,381,98,38),ident=13,style=con.WS_TABSTOP)
         self.control(self.picker,'BUTTON','模型',(435,381,66,38),ident=16,style=con.WS_TABSTOP)
@@ -161,8 +182,14 @@ class Desktop:
         if not user32.SetTimer(self.picker,1,80,None):
             raise RuntimeError('无法启动捕获状态计时器')
         self.refresh()
-        self.model_ready = not (install_root()/'Assets'/MANIFEST).is_file()
+        self.model_ready = bool(test) or not (install_root()/'Assets'/MANIFEST).is_file()
         self.report('F10 暂停或恢复任务' if self.model_ready else '请先选择模型')
+        if test:
+            gui.EnableWindow(self.toggle_button,False)
+            gui.SetWindowText(self.stop_button,'取消联调')
+            gui.SetWindowText(self.attach_button,'单帧联调')
+            gui.SetWindowText(gui.GetDlgItem(self.picker,16),'详情')
+            self.report(test.model.name+' · 可选择图片或捕获所选窗口的一帧')
         gui.ShowWindow(self.picker,con.SW_SHOWNORMAL)
         gui.SetFocus(self.listbox)
         if not self.model_ready:
@@ -336,15 +363,7 @@ class Desktop:
                     self.remote_events.put(('connected',(config,health,round((connected-t0)*1000))))
                     return
                 import base64
-                import cv2
-                from basicx_workload.window_capture import WindowCapture
-                verify_window(window,pid)
-                with WindowCapture(window,install_root()/'Assets'/'Native'/'Stellaria_BasicX_WindowCapture.dll') as capture:
-                    pixels,stamp = capture.read(1900)
-                    ok,png = cv2.imencode('.png',pixels,[cv2.IMWRITE_PNG_COMPRESSION,1])
-                    if not ok:
-                        raise ValueError('无法编码画面')
-                verify_window(window,pid)
+                png,stamp = capture_png(window,pid)
                 url = 'data:image/png;base64,'+base64.b64encode(png).decode()
                 packet = dict(max_tokens=65,messages=[dict(role='system',content='Observe the frame.'),
                     dict(role='user',content=[dict(type='image_url',image_url=dict(url=url))])])
@@ -372,7 +391,11 @@ class Desktop:
         except Empty:
             return
         self.remote_busy = False
-        if kind=='connected':
+        if kind in ('tested','test_error'):
+            gui.EnableWindow(self.stop_button,False)
+            self.report(value[0])
+            gui.MessageBox(self.picker,value[1],value[0],con.MB_OK)
+        elif kind=='connected':
             self.remote_config,health,ms = value
             gui.SetWindowText(self.attach_button,'开始远程操作')
             self.report(f"LAN   ·   {health['engine']}   ·   上下文 {health['max_len']:,}   ·   握手 {ms} ms")
@@ -386,7 +409,56 @@ class Desktop:
             self.report('连接失败，未重放请求。'+value)
 
 
+    def test_backend(self, *, file=False):
+        if self.remote_busy or not self.backend:
+            return
+        test = self.backend
+        if file:
+            try:
+                name,_,_ = gui.GetOpenFileNameW(hwndOwner=self.picker,Title='选择联调图片',
+                    Filter='PNG / JPEG\0*.png;*.jpg;*.jpeg\0\0',Flags=con.OFN_FILEMUSTEXIST|con.OFN_NOCHANGEDIR)
+            except Exception:
+                return
+            image = Path(name)
+        else:
+            index = gui.SendMessage(self.listbox,con.LB_GETCURSEL,0,0)
+            if not 0<=index<len(self.entries):
+                self.report('请选择目标窗口，或点击「选择图片」。')
+                return
+            window,pid,name,_ = self.entries[index]
+            image = None
+        details = (f'后端 {test.backend} · {test.device}\n模型 {test.model.name}\n'
+                   f'输入 {name}\n提示词 {test.prompt[:300]}\n\n'
+                   '将在当前账户权限下运行你信任的模块，读取一张图片或一帧窗口画面。仅显示输出。继续？')
+        if gui.MessageBox(self.picker,details,'BasicX 后端联调',con.MB_YESNO|con.MB_DEFBUTTON2)!=con.IDYES:
+            return
+        self.remote_busy = True
+        self.cancel_test.clear()
+        gui.EnableWindow(self.stop_button,True)
+        self.report('正在通过 BasicX 运行已注册的后端…')
+
+        def work():
+            from time import perf_counter
+            try:
+                started = perf_counter()
+                row = test.run(image if image else capture_png(window,pid)[0],self.cancel_test)
+                elapsed = perf_counter()-started
+                count = sum(row['calls'].values())
+                title = f'联调完成 · {test.backend} / {test.device} · 含加载 {elapsed:.2f} s'
+                text = (f"算子调用 {count} · 输入 {row['input_rows']} · 生成 {test.steps}\n"
+                        f"模块 {row['artifact']}\n\n{row['text'][:4000]}")
+                print(title,text,flush=True)
+                self.remote_events.put(('tested',(title,text)))
+            except Exception as error:
+                note = str(error)[:2048]
+                print(note,flush=True)
+                self.remote_events.put(('test_error',('联调已取消' if self.cancel_test.is_set() else '联调失败',note)))
+        Thread(target=work,daemon=False).start()
+
     def attach(self):
+        if self.backend:
+            self.test_backend()
+            return
         if self.remote_busy:
             return
         if self.models or (not self.remote_config and not self.model_ready):
@@ -555,6 +627,22 @@ class Desktop:
     def picker_event(self, hwnd, message, wp, lp):
         if message==con.WM_COMMAND:
             control, code = wp&0xFFFF,(wp>>16)&0xFFFF
+            if self.backend:
+                if control==11:
+                    self.refresh()
+                    gui.EnableWindow(self.stop_button,self.remote_busy)
+                elif control==12 or (control==10 and code==con.LBN_DBLCLK):
+                    self.attach()
+                elif control==13:
+                    self.cancel_test.set()
+                elif control==15:
+                    self.test_backend(file=True)
+                elif control==16:
+                    test = self.backend
+                    gui.MessageBox(hwnd,f'{test.model}\n{test.backend} / {test.device}\n'
+                        f'{test.budget} MiB · 上下文 {test.context} · 输出 {test.steps}\n'
+                        +'\n'.join(test.trust),'本次联调配置',con.MB_OK)
+                return 0
             if control==20 and self.session:
                 self.report('请先结束当前捕获。')
             elif control==20 and not self.remote_busy:
@@ -606,6 +694,7 @@ class Desktop:
                 gui.SendMessage(self.models,con.WM_CLOSE,0,0)
                 if self.models:
                     return 0
+            self.cancel_test.set()
             user32.KillTimer(hwnd,1)
             self.detach()
             gui.DestroyWindow(hwnd)
@@ -843,10 +932,20 @@ class Desktop:
         return 0
 
 
-def entry():
+def backend_entry():
+    import sys
+    from .backend_test import BackendTest
+    try:
+        test = BackendTest.parse(sys.argv[1:])
+    except (OSError,ValueError) as error:
+        raise SystemExit(str(error)) from None
+    entry(backend=test)
+
+
+def entry(*, backend=None):
     user32.SetProcessDpiAwarenessContext(C.c_void_p(-4))
     try:
-        Desktop().run()
+        Desktop(backend=backend).run()
     except Exception as problem:
         location = Path(os.environ.get('LOCALAPPDATA',''))/'Stellaria'/'Lumine2 SPX Edition'
         location.mkdir(parents=True,exist_ok=True)

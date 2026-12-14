@@ -1,5 +1,7 @@
 # Lumine 2 SPX Edition
 
+> [Windows 客户端联调](WINDOWS.md#windows-客户端后端联调--backend-test) · 普通启动仍提示“AMD推理后端暂不支持”。
+
 > 后端开发请使用 [BasicX SDK 开发预览版](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev5)。在 Windows x64 或 Linux x86-64 上[用自己的后端运行完整 MP3.5b1 或 MP3.5b2 模型](sdk/developer/MODEL.md)。macOS 提供算子及计算图工具。旧版服务不会加载开发模块。
 
 **Powered by BasicX 1 UltraFast · SPX 3**
@@ -71,14 +73,14 @@ b1 与 b2 的基础档案均约 4.23 GB。Windows b1 还使用匹配运行时附
 
 | 发行资产 | 下载 | 使用文档 |
 | --- | --- | --- |
-| Windows x64 桌面客户端 0B01.2 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.2-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.2-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
+| Windows x64 桌面客户端 0B01.3 | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
 | Windows x64 Server | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Windows-x64.zip) | [Windows](WINDOWS.md) |
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) | [Linux](LINUX.md) |
 | macOS arm64 Server（实验性） | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal](METAL.md) |
 | Integration SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-SDK.zip) | [SDK](sdk/README.md) |
 | Backend SDK (legacy ABI 1) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [后端开发](backend/README.md) |
 
-桌面版 0B01.2 请用表中独立的 SHA-256 校验。其他版本请核对 [原版 Windows、Mac 与 SDK SHA-256 清单](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) 或 [Linux 独立校验文件](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256)。模型单独下载，客户端与 Server 需要相应的运行组件及模型资产。
+桌面版 0B01.3 请用表中独立的 SHA-256 校验。其他版本请核对 [原版 Windows、Mac 与 SDK SHA-256 清单](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) 或 [Linux 独立校验文件](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256)。模型单独下载，客户端与 Server 需要相应的运行组件及模型资产。
 
 ## 硬件支持
 
@@ -101,7 +103,7 @@ b1 与 b2 的基础档案均约 4.23 GB。Windows b1 还使用匹配运行时附
 
 ### 本地桌面
 
-**0B01.2 下载修复**　解压到新目录，保留原有缓存。点击「模型」即可选择 MP3.5b2、MP3.5b1、官方权重或 MP3.5a。AMD 设备推荐下载 b2。点击「仅下载」后，可用「打开目录」查看已校验的文件，当前模型保持不变。AMD 暂不支持本机推理，可使用配对的局域网服务。
+**0B01.3 下载修复**　解压到新目录，保留原有缓存。点击「模型」即可选择 MP3.5b2、MP3.5b1、官方权重或 MP3.5a。AMD 设备推荐下载 b2。点击「仅下载」后，可用「打开目录」查看已校验的文件，当前模型保持不变。AMD推理后端暂不支持，可使用配对的局域网服务。
 
 1. 将完整 Windows 客户端 ZIP 解压至可写目录，保留 Runtime 和 Assets 结构。
 2. 运行 `Lumine 2 SPX Edition.exe`，选择「是」打开模型列表。参考 SM120 设备推荐 MP3.5b1，旧用户可选择 MP3.5a 复用已校验的缓存。
@@ -135,7 +137,7 @@ Windows Client 可发现兼容的 Server，无需在客户端安装模型即可�
 
 按 [Windows](WINDOWS.md)、[Linux](LINUX.md) 或 [Metal](METAL.md) 文档创建私有配对，只通过可信渠道传输对应客户端目录，独立核对 CA 指纹，在「连接」菜单选择 `client.json`。
 
-**桌面版 0B01.2 支持连续远程操作。** 推荐 Windows b1 服务或 Linux b2 的 `--rolling` 模式，以保留历史并接收执行反馈。打开「连接」导入配对文件，选中有权控制的窗口，点击「开始远程操作」，确认后在浮层输入任务。客户端持续发送窗口画面，在本机执行校验通过的键鼠动作。F10 暂停或恢复，失焦会中断输入。点击「结束捕获」停止。只想看输出可选「连接 → 仅发送单帧预览」。不要将明文回环 HTTP 服务暴露到网络。
+**桌面版 0B01.3 支持连续远程操作。** 推荐 Windows b1 服务或 Linux b2 的 `--rolling` 模式，以保留历史并接收执行反馈。打开「连接」导入配对文件，选中有权控制的窗口，点击「开始远程操作」，确认后在浮层输入任务。客户端持续发送窗口画面，在本机执行校验通过的键鼠动作。F10 暂停或恢复，失焦会中断输入。点击「结束捕获」停止。只想看输出可选「连接 → 仅发送单帧预览」。不要将明文回环 HTTP 服务暴露到网络。
 
 ## 性能表现
 
