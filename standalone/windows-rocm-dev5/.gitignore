@@ -1,0 +1,10 @@
+/host/
+/upstream/
+/models/
+/results/
+/parts/
+__pycache__/
+*.pyc
+*.spx
+*.dll
+*.zip
