@@ -1,5 +1,7 @@
 # BasicX for Lumine 2 · integration SDK 0B01
 
+> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev3-r1). Test operators and graphs with original SPX weights. The legacy service does not load developer modules.
+
 First start a matching server on loopback. Use `python observe.py frame.png` with Python 3.10+ or the interpreter in the server package. Only a single 720p PNG is needed. The example checks health, prints the service-reported timing and usage, and never acts on the result. Windows and macOS use the same HTTP submission. See ../WINDOWS.md and ../METAL.md in the source tree for paired transport. No API key is required for loopback.
 
 The release SDK archive includes Windows x64 libraries. Link BasicXInference.lib and include basicx_inference.h for the service client. Place BasicXInference.dll beside the application. See INFERENCE-SDK.md for lifetime and polling. The Live ABI uses the desktop runtime and its capture resources. Install the matching complete desktop package before using it. Windows import libraries alone do not provide a model server.

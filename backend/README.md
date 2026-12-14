@@ -1,5 +1,7 @@
 # BasicX Backend SDK · Build 0B01
 
+> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev3-r1). Test operators and graphs with original SPX weights. The legacy service does not load developer modules.
+
 This is a developer preview of registration ABI 1. The example exports one contiguous FP32 host square. It exercises the same registration and borrowed-view structures as BasicX. No game, Python runtime or GPU is needed for the C conformance test.
 
 ```sh

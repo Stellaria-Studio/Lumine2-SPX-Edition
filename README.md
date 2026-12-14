@@ -1,5 +1,7 @@
 # Lumine 2 SPX Edition
 
+> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev3-r1). Test operators and graphs with original SPX weights. The legacy service does not load developer modules.
+
 **Powered by BasicX 1 UltraFast · SPX 3**
 
 Hardware-aware mixed-precision inference, flexible deployment and extensible compute for [Lumine 2](https://github.com/LumineResearch/Lumine2).
@@ -76,7 +78,7 @@ The .spx containers require a compatible reader or runtime. They are not directl
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) | [Linux guide](LINUX.md) |
 | macOS arm64 Server (Experimental) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal guide](METAL.md) |
 | Integration SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-SDK.zip) | [SDK documentation](sdk/README.md) |
-| Backend SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [Backend documentation](backend/README.md) |
+| Backend SDK (legacy ABI 1) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [Backend documentation](backend/README.md) |
 
 Verify desktop 0B01.2 with its own SHA-256 above. For other builds see the [original Windows, Mac and SDK SHA-256 list](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) or the [Linux SHA-256 file](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) before extraction. Models are downloaded separately. The desktop and server packages require their matching runtime and model assets.
 

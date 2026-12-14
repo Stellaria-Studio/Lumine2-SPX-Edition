@@ -1,5 +1,7 @@
 # Lumine 2 SPX Edition
 
+> 后端开发请使用 [BasicX SDK 开发预览版](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev3-r1)。可用原始 SPX 权重测试算子和计算图。旧版服务不会加载开发模块。
+
 **Powered by BasicX 1 UltraFast · SPX 3**
 
 为 [Lumine 2](https://github.com/LumineResearch/Lumine2) 提供面向硬件的混合精度推理、灵活部署与可扩展计算后端。
@@ -74,7 +76,7 @@ b1 与 b2 的基础档案均约 4.23 GB。Windows b1 还使用匹配运行时附
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) | [Linux](LINUX.md) |
 | macOS arm64 Server（实验性） | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal](METAL.md) |
 | Integration SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-SDK.zip) | [SDK](sdk/README.md) |
-| Backend SDK | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [后端开发](backend/README.md) |
+| Backend SDK (legacy ABI 1) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-Backend-SDK.zip) | [后端开发](backend/README.md) |
 
 桌面版 0B01.2 请用表中独立的 SHA-256 校验。其他版本请核对 [原版 Windows、Mac 与 SDK SHA-256 清单](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/SHA256SUMS.txt) 或 [Linux 独立校验文件](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256)。模型单独下载，客户端与 Server 需要相应的运行组件及模型资产。
 
