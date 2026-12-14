@@ -1,6 +1,6 @@
 # BasicX binary notice
 
-BasicX for Lumine 2 SDK is a Technical Preview under the [Stellaria Commercial License — Technical Preview Addendum 1.0](licenses/SCL-TP-1.0.txt). It covers the Stellaria-owned BasicX runtime and SDK binaries expressly designated in the release. The preview is free to use, evaluate, integrate, and redistribute in unmodified binary form under the license terms.
+BasicX for Lumine 2 SDK is a Technical Preview under the [Stellaria Commercial License — Technical Preview Addendum 1.0](SCL-TP-1.0.txt). It covers the Stellaria-owned BasicX runtime and SDK binaries expressly designated in the release. The preview is free to use, evaluate, integrate, and redistribute in unmodified binary form under the license terms.
 
 Redistributed copies must include the license and the attribution **Powered by BasicX, Stellaria Studio**.
 

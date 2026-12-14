@@ -1,6 +1,6 @@
 # BasicX for Lumine 2 · integration SDK 0B01
 
-> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev3-r1). Test operators and graphs with original SPX weights. The legacy service does not load developer modules.
+> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev4). [Run the original MP3.5b2 model with your registered backend](developer/MODEL.md) on Linux x86-64. Windows and macOS include graph and operator tools. The legacy service does not load developer modules.
 
 First start a matching server on loopback. Use `python observe.py frame.png` with Python 3.10+ or the interpreter in the server package. Only a single 720p PNG is needed. The example checks health, prints the service-reported timing and usage, and never acts on the result. Windows and macOS use the same HTTP submission. See ../WINDOWS.md and ../METAL.md in the source tree for paired transport. No API key is required for loopback.
 
