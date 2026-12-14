@@ -1,6 +1,6 @@
-# BasicX SDK · 0B01-dev4
+# BasicX SDK · 0B01-dev5
 
-[整模型开发与接口说明](MODEL.md) · Linux x86-64 / CPython 3.12 / MP3.5b2。整模型开发进程只运行明确授权的本地模块。Windows 和 macOS 包含算子及计算图工具。
+[整模型开发与接口说明](MODEL.md) · Windows x64 使用 CPython 3.13，Linux x86-64 使用 CPython 3.12。两者可用同一份公开 CPU 或 GPU 示例接入原始 MP3.5b1 和 MP3.5b2。整模型进程只运行明确授权的本地模块。macOS 提供算子及计算图工具。
 
 开发验收包。包含闭源执行组件、公开 C 接口、模型读取器、开发命令、示例和原有 0B01 Inference / Live 集成文件。模型、驱动和外部编译器另备。请完整解压到用户可执行的目录，在根目录运行。开发注册只影响本机的开发测试。
 

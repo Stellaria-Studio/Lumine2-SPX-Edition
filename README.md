@@ -1,6 +1,6 @@
 # Lumine 2 SPX Edition
 
-> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev4). [Run the original MP3.5b2 model with your registered backend](sdk/developer/MODEL.md) on Linux x86-64. Windows and macOS include graph and operator tools. The legacy service does not load developer modules.
+> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev5). [Run the original MP3.5b1 or MP3.5b2 model with your registered backend](sdk/developer/MODEL.md) on Windows x64 or Linux x86-64. macOS includes graph and operator tools. The legacy service does not load developer modules.
 
 **Powered by BasicX 1 UltraFast · SPX 3**
 

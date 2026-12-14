@@ -1,6 +1,6 @@
 # BasicX Backend SDK · Build 0B01
 
-> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev4). [Run the original MP3.5b2 model with your registered backend](../sdk/developer/MODEL.md) on Linux x86-64. Windows and macOS include graph and operator tools. The legacy service does not load developer modules.
+> For backend development, use the [BasicX SDK Developer Preview](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev5). [Run the original MP3.5b1 or MP3.5b2 model with your registered backend](../sdk/developer/MODEL.md) on Windows x64 or Linux x86-64. macOS includes graph and operator tools. The legacy service does not load developer modules.
 
 This is a developer preview of registration ABI 1. The example exports one contiguous FP32 host square. It exercises the same registration and borrowed-view structures as BasicX. No game, Python runtime or GPU is needed for the C conformance test.
 

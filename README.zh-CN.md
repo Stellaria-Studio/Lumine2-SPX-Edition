@@ -1,6 +1,6 @@
 # Lumine 2 SPX Edition
 
-> 后端开发请使用 [BasicX SDK 开发预览版](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev4)。在 Linux x86-64 上[用自己的后端运行完整 MP3.5b2 模型](sdk/developer/MODEL.md)。Windows 和 macOS 提供算子及计算图工具。旧版服务不会加载开发模块。
+> 后端开发请使用 [BasicX SDK 开发预览版](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/sdk-0B01-dev5)。在 Windows x64 或 Linux x86-64 上[用自己的后端运行完整 MP3.5b1 或 MP3.5b2 模型](sdk/developer/MODEL.md)。macOS 提供算子及计算图工具。旧版服务不会加载开发模块。
 
 **Powered by BasicX 1 UltraFast · SPX 3**
 
