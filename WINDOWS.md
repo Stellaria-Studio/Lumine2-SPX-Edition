@@ -48,3 +48,16 @@ python -I "$client\Start-Backend-Test.py" --sdk "$sdk" --model "$model" --backen
 选择「选择图片」打开 PNG/JPEG，或选中获准捕获的窗口，点「单帧联调」。逐次确认后，客户端通过 SDK 的 `model run` 运行图文推理，显示输出、模块摘要、调用次数和含加载耗时。停止可点「取消联调」。权限、摘要、资源或算子不满足时显示错误，不切换到其他后端。普通客户端和 LAN 服务不接受开发模块。仅限单帧验证，不会执行动作、保留跨请求历史或更改默认设备。关闭联调窗口即可退出。
 
 For separate device adapters repeat `--trust-sha256` in registration order. Use 选择图片 for a PNG/JPEG or 单帧联调 for a window you have permission to capture. Confirm each request. Results include generated text, the artifact digest, operator call count and time including model loading. Errors are reported without rerouting. 取消联调 cancels the request. Each test runs a fresh registered model worker. This mode does not inject input, grant production eligibility or retain session history. AMD hardware remains unqualified.
+
+## Development source · 0B02 / 开发中
+
+The published 0B01 binaries keep their original interface. The new desktop needs a matching BasicX service bundle for local inference checks and game profile forwarding. Replacing Python files in an installed release is unsupported.
+
+1. Choose English or 简体中文 and review the detected device. Select local inference, import a trusted LAN pairing, or use developer preview for a single frame.
+2. In Models, select a catalog download or import a matching .spx file. Keep enough room for a verified copy. A download-only choice leaves the active model unchanged. Experimental v3 files are outside the release catalog.
+3. For local execution wait for the no-input observation check. Select your window, open Game profile, and describe its controls and objective. A UTF-8 TXT file can supply instructions. The controls are hints for inference. They do not remap the keyboard. For a paired session the server receives the profile, task and frames.
+4. Confirm the target before starting. F10 pauses by default. Use Settings to change the shortcut, opacity and size. Open task entry with Ctrl+Shift+Enter to drag the overlay by its header. Use the separate log window to hide or fold the overlay and export diagnostics. Review logs for personal information before sharing.
+
+已发布的 0B01 保持原界面。新版需要配套的 BasicX 服务包，请勿覆盖旧版文件。首次启动选择语言并检查设备。本机可从目录下载或导入匹配的 .spx 文件，标注“仅下载”的选项会保留当前模型。实验版 v3 尚未进入发行目录。局域网模式请使用可信服务器的配对文件。
+
+本机推理自检不会发送游戏输入。选择窗口后，在游戏配置中填写目标和操作说明，或导入 UTF-8 TXT。按键说明供模型参考，不会改写系统键位。远程模式会向配对服务器发送配置、任务和画面。确认窗口后开始，默认 F10 暂停。设置中可调整快捷键、透明度和大小。用 Ctrl+Shift+Enter 打开任务输入后可拖动面板标题。独立日志窗口支持隐藏、折叠面板和导出记录，分享前请检查隐私内容。

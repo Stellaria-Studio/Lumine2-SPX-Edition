@@ -46,11 +46,15 @@ class OwnerDraw(C.Structure):
 
 class WindowOutputOverlay:
     def __init__(self, target, title='Lumine 2 · BasicX', *, position='bottom-left', on_submit=None, settings=None,
-                 on_settings=None, transcript=False, exclude_desktop_capture=True):
+                 on_settings=None, transcript=False, exclude_desktop_capture=True, opacity=None, scale=100):
         self.target, self.title = target, title
         if position not in ('side','bottom-left'):
             raise ValueError('Unknown model overlay position')
         self.position = position
+        self.hidden = self.folded = False
+        self.opacity = opacity
+        self.scale = scale
+        self.offset = (0,0)
         self.on_submit = on_submit
         self.settings = settings
         self.on_settings = on_settings
@@ -76,6 +80,15 @@ class WindowOutputOverlay:
         if not self.ready.wait(3) or self.failure is not None:
             self.close()
             raise RuntimeError('Could not start the model output overlay') from self.failure
+
+    def toggle_panel(self, *, fold=False):
+        with self.lock:
+            if fold:
+                self.folded = not self.folded
+                self.hidden = False
+            else:
+                self.hidden = not self.hidden
+        self.changed.set()
 
     def publish(self, status, output=None, *, thinking=None):
         if self.failure is not None:
@@ -138,6 +151,7 @@ class WindowOutputOverlay:
         import win32gui as gui
 
         user32 = C.WinDLL('user32', use_last_error=True)
+        user32.GetDpiForWindow.argtypes = (W.HWND,)
         user32.SetThreadDpiAwarenessContext.argtypes = [C.c_void_p]
         user32.SetThreadDpiAwarenessContext.restype = C.c_void_p
         user32.SetWindowDisplayAffinity.argtypes = [W.HWND, W.DWORD]
@@ -364,7 +378,25 @@ class WindowOutputOverlay:
                 gui.SelectObject(dc,line)
                 gui.RoundRect(dc,14,height-40,width-144,height-8,16,16)
 
+        drag = None
+
         def on_message(hwnd, message, wp, lp):
+            nonlocal drag
+            if message==con.WM_LBUTTONDOWN and split and hwnd==window and C.c_short(lp>>16).value<38:
+                drag = gui.GetCursorPos(),self.offset
+                gui.SetCapture(hwnd)
+                return 0
+            if message==con.WM_MOUSEMOVE and drag:
+                (x,y),(dx,dy) = drag
+                cx,cy = gui.GetCursorPos()
+                self.offset = dx+cx-x,dy+cy-y
+                return 0
+            if message==con.WM_LBUTTONUP and drag:
+                drag = None
+                gui.ReleaseCapture()
+                return 0
+            if message==con.WM_CAPTURECHANGED:
+                drag = None
             nonlocal scroll,thought_scroll
             if message==con.WM_NCHITTEST:
                 return con.HTCLIENT if edit and (not split or hwnd==composer or gui.GetForegroundWindow()==composer) else con.HTTRANSPARENT
@@ -446,6 +478,10 @@ class WindowOutputOverlay:
                     preview = self.thinking_preview
                     if self.actual_rect is not None:
                         self.painted_frames += 1
+                if self.folded and split:
+                    gui.SetTextColor(dc,api.RGB(166,235,216))
+                    gui.DrawText(dc,status,-1,(14,10,rect[2]-14,38),con.DT_SINGLELINE|con.DT_END_ELLIPSIS)
+                    return 0
                 if self.transcript is not None and not showing_settings:
                     draw_transcript(dc,*rect[2:],status,events,metrics,preview)
                     return 0
@@ -501,7 +537,7 @@ class WindowOutputOverlay:
             if self.on_submit is None or split:
                 style |= con.WS_EX_NOACTIVATE | con.WS_EX_TRANSPARENT
             window = gui.CreateWindowEx(style,name,self.title,con.WS_POPUP,0,0,1,1,0,0,instance,None)
-            opacity = 235 if self.transcript is not None else 221
+            opacity = self.opacity or (235 if self.transcript is not None else 221)
             gui.SetLayeredWindowAttributes(window,0,opacity,con.LWA_ALPHA)
             if self.exclude_desktop_capture:
                 self.capture_excluded = bool(user32.SetWindowDisplayAffinity(window,0x11))
@@ -553,7 +589,7 @@ class WindowOutputOverlay:
                 foreground = gui.GetForegroundWindow()
                 game_owns_focus = (foreground==self.target or
                     bool(foreground and gui.GetAncestor(foreground,con.GA_ROOTOWNER)==self.target))
-                visible = (game_owns_focus or foreground==window or composer is not None and foreground==composer) and not gui.IsIconic(self.target)
+                visible = not self.hidden and (game_owns_focus or foreground==window or composer is not None and foreground==composer) and not gui.IsIconic(self.target)
                 if split and log_click_through!=(foreground!=composer):
                     log_click_through = foreground!=composer
                     gui.SetWindowLong(window,con.GWL_EXSTYLE,style if log_click_through else style&~con.WS_EX_TRANSPARENT)
@@ -568,6 +604,16 @@ class WindowOutputOverlay:
                     else:
                         box = bottom_left_panel_rect((left,top,left+width,top+height),
                                                      transcript=self.transcript is not None,work=work)
+                    if box and split:
+                        x,y,w,h = box
+                        # Recompute from client and monitor coordinates on every move.
+                        dpi = user32.GetDpiForWindow(self.target) or 96
+                        ratio = self.scale*dpi/9600
+                        w = min(max(300,round(w*ratio)),work[2]-work[0])
+                        h = min(90 if self.folded else max(260,round(h*ratio)),work[3]-work[1])
+                        x = min(max(work[0],x+self.offset[0]),work[2]-w)
+                        y = min(max(work[1],y+box[3]-h+self.offset[1]),work[3]-h)
+                        box = x,y,w,h
                     visible = box is not None
                     if visible and box != previous_rect:
                         width,height = box[2:]
