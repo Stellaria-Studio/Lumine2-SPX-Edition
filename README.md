@@ -6,13 +6,15 @@ Bring interactive multimodal intelligence to consumer hardware.
 
 Lumine 2 SPX Edition is Stellaria Studio's independent adaptation of [Lumine 2 by Lumine Research](https://github.com/LumineResearch/Lumine2), combining hardware-aware mixed precision, an interactive desktop client, standalone inference services and extensible compute.
 
-[**Download 0B01.3 for Windows**](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip) · [All releases](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) · [Model Card](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition) · [SDK](#developer-ecosystem) · [Benchmarks](BENCHMARKS.md) · [简体中文](README.zh-CN.md)
+[**Download 0B02 for Windows**](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B02/Lumine2-SPX-Edition-0B02-Windows-x64.zip) · [All releases](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) · [Model Card](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition) · [SDK](#developer-ecosystem) · [Benchmarks](BENCHMARKS.md) · [简体中文](README.zh-CN.md)
 
 | Model parameters | SPX MP3.5b1 / b2 archive | Average packed weight precision |
 | :---: | :---: | :---: |
 | **9.65B** | **~4.23 GB each** | **3.4842 bits/weight** |
 
 ## What's new
+
+**[Windows 0B02](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/0B02) · Player preview.** Repairs the bundled Python launcher and adds per-game prompts, a separate session log and component recovery. Extract to a fresh folder and reuse your model cache. [Player guide](PLAYER.md)
 
 **2026-12-13 — [Build 0B01](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/0B01) · Technical Preview.** Two SPX MP variants, optimized Blackwell inference, an Ada Linux server with optional original weights, experimental Apple Silicon support and paired LAN deployment. Desktop **0B01.3** lists all four models on any device and supports continuous paired control.
 
@@ -74,7 +76,7 @@ The Linux independent-image service may return incorrect or repetitive output. M
 
 | Package | Download | Guide |
 | --- | --- | --- |
-| Windows x64 Desktop **0B01.3** | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
+| Windows x64 Desktop **0B02** | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B02/Lumine2-SPX-Edition-0B02-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B02/Lumine2-SPX-Edition-0B02-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
 | Windows x64 Server | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Windows-x64.zip) | [Windows](WINDOWS.md) |
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) | [Linux](LINUX.md) |
 | macOS arm64 Server (experimental) | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal](METAL.md) |
@@ -97,7 +99,7 @@ Verify downloads using the linked checksums or [Build 0B01 SHA256SUMS](https://g
 
 When `http://127.0.0.1:8765/health` is ready, try `python observe.py frame.png` from the [sdk example directory](sdk/README.md).
 
-**Paired LAN:** Use a Windows b1 server or Linux b2 server with `--rolling` for continuous paired control and action feedback in desktop 0B01.3. The server runs the model; the client captures the authorized window and executes validated actions locally. Follow the [Windows](WINDOWS.md) or [Linux](LINUX.md) guide to establish a trusted pairing. Do not expose unauthenticated loopback HTTP on the network.
+**Paired LAN:** Use a Windows b1 server or Linux b2 server with `--rolling` for continuous paired control and action feedback in desktop 0B02. The server runs the model; the client captures the authorized window and executes validated actions locally. Follow the [Windows](WINDOWS.md) or [Linux](LINUX.md) guide to establish a trusted pairing. Do not expose unauthenticated loopback HTTP on the network.
 
 ## Developer ecosystem
 

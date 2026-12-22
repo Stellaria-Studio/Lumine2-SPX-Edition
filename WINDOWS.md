@@ -53,9 +53,9 @@ python -I "$client\Start-Backend-Test.py" --sdk "$sdk" --model "$model" --backen
 
 For separate device adapters repeat `--trust-sha256` in registration order. Use 选择图片 for a PNG/JPEG or 单帧联调 for a window you have permission to capture. Confirm each request. Results include generated text, the artifact digest, operator call count and time including model loading. Errors are reported without rerouting. 取消联调 cancels the request. Each test runs a fresh registered model worker. This mode does not inject input, grant production eligibility or retain session history. AMD hardware remains unqualified.
 
-## Development source · 0B02 / 开发中
+## Player preview · 0B02 / 玩家预发行
 
-The published 0B01 binaries keep their original interface. The new desktop needs a matching BasicX service bundle for local inference checks and game profile forwarding. Replacing Python files in an installed release is unsupported.
+The published 0B01 binaries keep their original interface. The 0B02 desktop includes the matching service bundle for local inference checks and game profile forwarding. Replacing Python files in an installed release is unsupported.
 
 1. Choose English or 简体中文 and review the detected device. Select local inference, import a trusted LAN pairing, or use developer preview for a single frame.
 2. In Models, select a catalog download or import a matching .spx file. Keep enough room for a verified copy. A download-only choice leaves the active model unchanged. Experimental v3 files are outside the release catalog.

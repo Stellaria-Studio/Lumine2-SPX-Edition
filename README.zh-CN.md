@@ -6,13 +6,15 @@
 
 Lumine 2 SPX Edition 是 Stellaria Studio 基于 [Lumine Research 的 Lumine 2](https://github.com/LumineResearch/Lumine2) 开发的独立适配项目，集成面向硬件的混合精度优化、交互式桌面客户端、独立推理服务与可扩展计算后端。
 
-[**下载 Windows 0B01.3**](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip) · [全部发行版](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) · [Model Card](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition) · [SDK](#开发者生态) · [性能评测](BENCHMARKS.md) · [English](README.md)
+[**下载 Windows 0B02**](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B02/Lumine2-SPX-Edition-0B02-Windows-x64.zip) · [全部发行版](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases) · [Model Card](https://huggingface.co/Aethra2007/Lumine2-SPX-Edition) · [SDK](#开发者生态) · [性能评测](BENCHMARKS.md) · [English](README.md)
 
 | 模型参数量 | SPX MP3.5b1 / b2 模型文件 | 平均打包权重位宽 |
 | :---: | :---: | :---: |
 | **9.65B** | **各约 4.23 GB** | **3.4842 bit/weight** |
 
 ## 最新动态
+
+**[Windows 0B02](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/0B02) · 玩家预发行。** 修复内置 Python 启动问题，支持分游戏保存系统提示词、独立日志和组件修复。请完整解压至新目录，沿用现有模型缓存。[新手引导](PLAYER.md)
 
 **2026-12-13 — [Build 0B01](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/tag/0B01) · 技术预览版。** 带来两款 SPX MP 模型、优化后的 Blackwell 推理、支持可选官方权重的 Ada Linux Server、实验性 Apple Silicon 支持与局域网配对部署。桌面版 **0B01.3** 在各设备上均可下载四款模型，并支持连续配对控制。
 
@@ -74,7 +76,7 @@ Linux 独立图像服务可能出现错误或重复输出；Metal 仍为实验�
 
 | 发行组件 | 下载 | 使用文档 |
 | --- | --- | --- |
-| Windows x64 桌面客户端 **0B01.3** | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/Lumine2-SPX-Edition-0B01.3-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
+| Windows x64 桌面客户端 **0B02** | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B02/Lumine2-SPX-Edition-0B02-Windows-x64.zip) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B02/Lumine2-SPX-Edition-0B02-Windows-x64.zip.sha256) | [Windows](WINDOWS.md) |
 | Windows x64 Server | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Windows-x64.zip) | [Windows](WINDOWS.md) |
 | Linux x86-64 Server | [TAR.GZ](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz) · [SHA-256](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-Linux-x86_64.tar.gz.sha256) | [Linux](LINUX.md) |
 | macOS arm64 Server（实验性） | [ZIP](https://github.com/Stellaria-Studio/Lumine2-SPX-Edition/releases/download/0B01/BasicX-for-Lumine2-0B01-Server-macOS-arm64.zip) | [Metal](METAL.md) |
@@ -97,7 +99,7 @@ Linux 独立图像服务可能出现错误或重复输出；Metal 仍为实验�
 
 等待 `http://127.0.0.1:8765/health` 就绪后，在 [SDK 示例目录](sdk/README.md) 执行 `python observe.py frame.png` 体验推理。
 
-**局域网配对：** 桌面版 0B01.3 配合 Windows b1 Server 或 Linux b2 的 `--rolling` 模式，支持连续配对控制与动作反馈。由服务端执行模型，客户端捕获获准窗口并在本机执行经校验的动作。按照 [Windows](WINDOWS.md) 或 [Linux](LINUX.md) 指南建立可信配对，不要将无认证的回环 HTTP 服务暴露到网络。
+**局域网配对：** 桌面版 0B02 配合 Windows b1 Server 或 Linux b2 的 `--rolling` 模式，支持连续配对控制与动作反馈。由服务端执行模型，客户端捕获获准窗口并在本机执行经校验的动作。按照 [Windows](WINDOWS.md) 或 [Linux](LINUX.md) 指南建立可信配对，不要将无认证的回环 HTTP 服务暴露到网络。
 
 ## 开发者生态
 
