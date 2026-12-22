@@ -271,6 +271,23 @@ class DownloadOption:
     local: bool
     recommended: bool
     detail: str
+    folder: Path | None = None
+    active: bool = False
+
+
+def _local_folder(release):
+    # This is only a navigation hint. Never substitute it for _cached checks.
+    if not isinstance(release,(ModelRelease,OfficialRelease)):
+        return None
+    folder = _cache_root()/release.directory
+    try:
+        if (folder.is_dir() and not folder.is_symlink() and
+                folder.resolve().parent==_cache_root().resolve() and
+                (folder/READY_FILE).is_file() and release.model_path(folder).exists()):
+            return folder
+    except (OSError,RuntimeError):
+        pass
+    return None
 
 
 def download_options(root, device, *, paired=False):
@@ -281,8 +298,14 @@ def download_options(root, device, *, paired=False):
     preferred = next((key for key,_,ok in entries if ok),None)
     if not preferred and device[1] in ('amd','cuda-sm89','metal-m4','metal-m5'):
         preferred = 'Lumine2-MPv3compatible' if 'Lumine2-MPv3compatible' in versions else 'MP3.5b2'
+    try:
+        selected = _load_release(root)
+    except FileNotFoundError:
+        selected = None
     options = []
     for key,note,ok in entries:
+        release = versions[key][0]
+        folder = _local_folder(release)
         if paired:
             detail = '局域网模式只下载到本机。服务器需单独安装模型。'
         elif ok:
@@ -292,7 +315,8 @@ def download_options(root, device, *, paired=False):
         else:
             detail = note+'。可下载权重，不会更改当前使用的模型。'
         options.append(DownloadOption(key,f'{versions[key][0].size/1e9:.2f} GB',
-                                      ok and not paired,key==preferred,detail))
+                                      ok and not paired,key==preferred,detail,folder,
+                                      bool(folder and selected==release)))
     return options
 
 

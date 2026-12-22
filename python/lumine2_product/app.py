@@ -117,7 +117,7 @@ class Desktop(Panels):
         self.session = C.c_void_p()
         self.target = None
         self.picker = self.settings = self.overlay = None
-        self.options = LiveSettings(1.,.99,2400.,400.)
+        self.options = preferences.sampling(self.prefs)
         self.prompts = SimpleQueue()
         self.enabled = True
         self.hotkey = False
@@ -800,7 +800,7 @@ class Desktop(Panels):
         if self.models:
             gui.SetForegroundWindow(self.models)
             return
-        self.models = self.add_window('Lumine2SPX.Models',f'{TITLE} · 选择模型',self.model_event,
+        self.models = self.add_window('Lumine2SPX.Models',TITLE+' · '+self.tr('选择模型','Models'),self.model_event,
                                       (556,358),secondary=True,register=not self.models_registered)
         self.models_registered = True
         self.control(self.models,'STATIC',self.tr('选择模型','Choose a model'),(24,15,480,42),font=self.heading)
@@ -815,7 +815,7 @@ class Desktop(Panels):
                                           ident=41,style=con.WS_TABSTOP)
         gui.EnableWindow(self.import_button,False)
         self.control(self.models,'BUTTON',self.tr('取消','Cancel'),(262,247,88,38),ident=con.IDCANCEL,style=con.WS_TABSTOP)
-        self.download = self.control(self.models,'BUTTON','下载并使用',(362,247,150,38),
+        self.download = self.control(self.models,'BUTTON',self.tr('下载并使用','Install'),(362,247,150,38),
                                      ident=con.IDOK,style=con.BS_DEFPUSHBUTTON|con.WS_TABSTOP)
         gui.EnableWindow(self.download,False)
         gui.EnableWindow(self.picker,False)
@@ -839,6 +839,8 @@ class Desktop(Panels):
         gui.EnableWindow(self.folder,False)
         index = gui.SendMessage(self.model_field,con.CB_GETCURSEL,0,0)
         option = self.model_options[index] if 0<=index<len(self.model_options) else None
+        self.cached_folder = option.folder if option else None
+        gui.EnableWindow(self.folder,self.cached_folder is not None and self.cancel_download is None)
         gui.EnableWindow(self.import_button,self.cancel_download is None)
         gui.EnableWindow(self.download,option is not None and self.cancel_download is None)
         gui.SetWindowText(self.download,self.tr('下载并使用','Install') if option and option.local else self.tr('仅下载','Download'))
@@ -878,7 +880,12 @@ class Desktop(Panels):
                         recommended = i
                     prefix = self.tr('推荐下载  ·  ','Recommended  ·  ') if option.recommended else ''
                     mode = self.tr('本机可用','Local') if option.local else self.tr('仅下载','Download only')
-                    item = f'{prefix}{LABELS[option.key]}    {option.size}    {mode}'
+                    if option.active:
+                        prefix = self.tr('本机已选  ·  ','Selected  ·  ')
+                    elif option.folder:
+                        prefix += self.tr('已缓存  ·  ','Cached  ·  ')
+                    label = self.tr(LABELS[option.key],{'official':'Official','MP3.5a':'MP3.5a'}.get(option.key,LABELS[option.key]))
+                    item = f'{prefix}{label}    {option.size}    {mode}'
                     gui.SendMessage(self.model_field,con.CB_ADDSTRING,0,item)
                 gui.SendMessage(self.model_field,con.CB_SETCURSEL,recommended,0)
                 self.model_selection()
@@ -933,11 +940,12 @@ class Desktop(Panels):
                 except gui.error:
                     return 0
             gui.EnableWindow(self.import_button,False)
+            gui.EnableWindow(self.folder,False)
             stop = self.cancel_download = Event()
             queue = self.model_jobs
             gui.EnableWindow(self.download,False)
             gui.EnableWindow(self.model_field,False)
-            gui.SetWindowText(self.progress,'正在检查本地文件…')
+            gui.SetWindowText(self.progress,self.tr('正在检查本地文件…','Checking local files…'))
 
             def download():
                 try:
@@ -983,7 +991,7 @@ class Desktop(Panels):
             except gui.error:
                 pass
             return
-        self.settings = self.add_window('Lumine2SPX.Settings',f'{TITLE} · 设置',self.settings_event,(470,484),
+        self.settings = self.add_window('Lumine2SPX.Settings',TITLE+' · '+self.tr('设置','Settings'),self.settings_event,(470,484),
                                         secondary=True,register=not self.settings_registered)
         self.settings_registered = True
         self.control(self.settings,'STATIC',self.tr('模型设置','Sampling'),(25,17,370,42),font=self.heading)
@@ -1008,7 +1016,7 @@ class Desktop(Panels):
             pass
 
     def settings_choice(self, label, top, choices, selected):
-        self.control(self.settings,'STATIC',self.tr(label,key.replace('_',' ').title()),(24,top+4,189,25))
+        self.control(self.settings,'STATIC',label,(24,top+4,189,25))
         field = self.control(self.settings,'COMBOBOX','',(219,top,149,118),
                              style=con.CBS_DROPDOWNLIST|con.WS_TABSTOP|con.WS_VSCROLL)
         for choice in choices:
@@ -1030,20 +1038,27 @@ class Desktop(Panels):
                 candidate = LiveSettings(*(float(gui.GetWindowText(field)) for field in self.fields),
                                          OBSERVATION_HEIGHTS[resolution],bool(cursor))
             except ValueError:
-                gui.SetWindowText(self.settings_info,'请检查温度、Top-p 及毫秒预算的取值。')
+                gui.SetWindowText(self.settings_info,self.tr('请检查温度、Top-p 及毫秒预算的取值。','Check temperature, top-p and time budgets.'))
                 return 0
             active = bool(self.session) and not self.terminal
             if not active or self.apply_options(candidate):
                 capture_changed = ((self.options.observation_height,self.options.capture_cursor)!=
                                    (candidate.observation_height,candidate.capture_cursor))
+                from dataclasses import asdict
                 self.options = candidate
+                self.prefs['sampling'] = asdict(candidate)
+                try:
+                    preferences.save(self.prefs)
+                except OSError:
+                    gui.SetWindowText(self.settings_info,self.tr('已应用，但未能保存到磁盘。','Applied for this session. Could not save to disk.'))
+                    return 0
                 if active and capture_changed:
-                    message = '采样已更新。重新捕获后应用分辨率与光标设置。'
+                    message = self.tr('采样已更新。重新捕获后应用分辨率与光标设置。','Saved. Restart capture for resolution and cursor changes.')
                 else:
-                    message = '已应用到当前会话。' if active else '已保存本次启动的默认模型设置。'
+                    message = self.tr('已保存并应用到当前会话。','Saved and applied.') if active else self.tr('已保存模型设置。','Settings saved.')
                 gui.SetWindowText(self.settings_info,message)
             else:
-                gui.SetWindowText(self.settings_info,'当前会话无法应用设置，请重新捕获。')
+                gui.SetWindowText(self.settings_info,self.tr('当前会话无法应用设置，请重新捕获。','Restart capture to change settings.'))
         elif message==con.WM_CLOSE or (message==con.WM_COMMAND and wp&0xFFFF==con.IDCANCEL):
             gui.DestroyWindow(hwnd)
             if self.target and gui.IsWindow(self.target[0]):

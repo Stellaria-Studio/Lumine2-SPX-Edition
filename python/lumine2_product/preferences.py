@@ -10,6 +10,17 @@ def location():
     return Path(os.environ.get('LOCALAPPDATA') or Path.home())/'Stellaria'/'Lumine2 SPX Edition'/'desktop.json'
 
 
+def sampling(record):
+    from basicx_workload.live_settings import LiveSettings
+    values = record.get('sampling')
+    if values is None:
+        return LiveSettings(1.,.99,2400.,400.)
+    if (not isinstance(values,dict) or
+            any(type(values.get(name)) not in (float,int) for name,_ in LiveSettings.fields)):
+        raise ValueError('Invalid sampling parameters')
+    return LiveSettings(**values)
+
+
 def defaults():
     language = (locale.getlocale()[0] or '').lower()
     return dict(language='zh' if language.startswith(('zh','chinese')) else 'en',
@@ -31,6 +42,7 @@ def validate(record):
         not isinstance(record['recent'],list) or not all(isinstance(v,str) for v in record['recent']) or
         not isinstance(record['profiles'],dict)):
         raise ValueError('Invalid desktop preferences')
+    sampling(record)
     for entry in record['profiles'].values():
         profile_text(entry['system'])
         profile_text(entry['keys'])
@@ -40,7 +52,7 @@ def validate(record):
 def read():
     try:
         return validate({**defaults(),**json.loads(location().read_bytes())})
-    except (ValueError,OSError,TypeError,KeyError,AttributeError):
+    except (ValueError,OSError,TypeError,KeyError,AttributeError,OverflowError):
         return defaults()
 
 
