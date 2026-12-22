@@ -46,8 +46,9 @@ class OwnerDraw(C.Structure):
 
 class WindowOutputOverlay:
     def __init__(self, target, title='Lumine 2 · BasicX', *, position='bottom-left', on_submit=None, settings=None,
-                 on_settings=None, transcript=False, exclude_desktop_capture=True, opacity=None, scale=100):
+                 on_settings=None, transcript=False, exclude_desktop_capture=True, opacity=None, scale=100, language='zh'):
         self.target, self.title = target, title
+        self.language = language
         if position not in ('side','bottom-left'):
             raise ValueError('Unknown model overlay position')
         self.position = position
@@ -146,6 +147,9 @@ class WindowOutputOverlay:
                         log_click_through=self.log_click_through)
 
     def _message_loop(self):
+        def tr(zh,en):
+            return zh if self.language=='zh' else en
+
         import win32api as api
         import win32con as con
         import win32gui as gui
@@ -199,8 +203,8 @@ class WindowOutputOverlay:
                     gui.SetWindowText(field,f'{getattr(requested,key):g}')
                 gui.ShowWindow(field,con.SW_SHOW if showing_settings else con.SW_HIDE)
             gui.ShowWindow(edit,con.SW_HIDE if showing_settings else con.SW_SHOW)
-            gui.SetWindowText(button,'应用' if showing_settings else '发送')
-            gui.SetWindowText(preferences,'返回' if showing_settings else '设置')
+            gui.SetWindowText(button,tr('应用','Apply') if showing_settings else tr('发送','Send'))
+            gui.SetWindowText(preferences,tr('返回','Back') if showing_settings else tr('设置','Settings'))
             gui.SetFocus(next(iter(fields.values())) if showing_settings else edit)
             gui.InvalidateRect(window,None,False)
 
@@ -248,9 +252,9 @@ class WindowOutputOverlay:
             self.on_submit(prompt)
             gui.SetWindowText(edit, '')
             if self.transcript is not None:
-                self.publish('正在提交 Prompt')
+                self.publish(tr('正在提交 Prompt','Sending task'))
             else:
-                self.publish('已提交任务','',thinking='')
+                self.publish(tr('已提交任务','Sent'),'',thinking='')
             with self.lock:
                 self.submissions += 1
             try:
@@ -324,7 +328,7 @@ class WindowOutputOverlay:
             limit = max(0,total-span)
             offset = min(offset,limit)
             y = top-limit+offset
-            labels = {'prompt':('你',(179,207,255)),'action':('动作',(166,235,216)), 'status':('状态',(247,195,147))}
+            labels = {'prompt':(tr('你','You'),(179,207,255)),'action':(tr('动作','Action'),(166,235,216)), 'status':(tr('状态','Status'),(247,195,147))}
             clipped = gui.SaveDC(dc)
             try:
                 gdi32.IntersectClipRect(dc,17,top,width-20,region[1]-6)
@@ -358,10 +362,10 @@ class WindowOutputOverlay:
             bottom = height-48
             actions = [event for event in events if event[0]!='thinking']
             thoughts = [event for event in events if event[0]=='thinking']
-            title = '思考'
+            title = tr('思考','Thinking')
             if preview is not None:
                 value,tokens = preview
-                title = f'思考中 · {tokens} token' if tokens else '思考中'
+                title = tr(f'思考中 · {tokens} token',f'Thinking · {tokens} tokens') if tokens else tr('思考中','Thinking…')
                 if value:
                     thoughts.append(('thinking',value))
             if thoughts or preview is not None:
@@ -372,7 +376,7 @@ class WindowOutputOverlay:
             else:
                 action_bottom = thought_top = bottom
                 thought_scroll = thought_range = 0
-            scroll,scroll_range = draw_log(dc,width,(70,action_bottom),actions,scroll,'任务与动作',(166,235,216))
+            scroll,scroll_range = draw_log(dc,width,(70,action_bottom),actions,scroll,tr('任务与动作','Task and actions'),(166,235,216))
             if edit and not split:
                 gui.SelectObject(dc,edit_brush)
                 gui.SelectObject(dc,line)
@@ -448,7 +452,7 @@ class WindowOutputOverlay:
                     gui.SelectObject(item.dc,heading_font)
                     gui.SetTextColor(item.dc,api.RGB(13,29,50) if primary else api.RGB(221,233,248))
                     gui.SetBkMode(item.dc,con.TRANSPARENT)
-                    label = ('应用' if showing_settings else '发送') if primary else ('返回' if showing_settings else '设置')
+                    label = (tr('应用','Apply') if showing_settings else tr('发送','Send')) if primary else (tr('返回','Back') if showing_settings else tr('设置','Settings'))
                     gui.DrawText(item.dc,label,-1,(rect.left,rect.top,rect.right,rect.bottom),
                                  con.DT_SINGLELINE | con.DT_CENTER | con.DT_VCENTER)
                 finally:
@@ -552,18 +556,18 @@ class WindowOutputOverlay:
             if self.on_submit is not None:
                 edit = gui.CreateWindowEx(0,'EDIT','',con.WS_CHILD | con.WS_VISIBLE | con.ES_AUTOHSCROLL,
                                           0,0,1,1,input_window,1002,instance,None)
-                button = gui.CreateWindowEx(0,'BUTTON','发送',con.WS_CHILD | con.WS_VISIBLE | con.BS_OWNERDRAW,
+                button = gui.CreateWindowEx(0,'BUTTON',tr('发送','Send'),con.WS_CHILD | con.WS_VISIBLE | con.BS_OWNERDRAW,
                                             0,0,1,1,input_window,task_button,instance,None)
                 gui.SendMessage(edit,con.WM_SETFONT,body_font,True)
                 gui.SendMessage(edit,0x00C5,512,0)  # EM_SETLIMITTEXT
                 gui.SendMessage(edit,0x00D3,3,3 | (3<<16))  # EM_SETMARGINS
                 user32.SendMessageW.argtypes = [W.HWND,W.UINT,W.WPARAM,C.c_wchar_p]
                 user32.SendMessageW.restype = C.c_ssize_t
-                user32.SendMessageW(edit,0x1501,1,'输入任务，按回车发送')  # EM_SETCUEBANNER
+                user32.SendMessageW(edit,0x1501,1,tr('输入任务，按回车发送','Type a task and press Enter'))  # EM_SETCUEBANNER
                 if not comctl.SetWindowSubclass(edit,on_edit,1,0):
                     raise C.WinError(C.get_last_error())
                 if self.settings is not None or self.on_settings is not None:
-                    preferences = gui.CreateWindowEx(0,'BUTTON','设置',con.WS_CHILD | con.WS_VISIBLE | con.BS_OWNERDRAW,
+                    preferences = gui.CreateWindowEx(0,'BUTTON',tr('设置','Settings'),con.WS_CHILD | con.WS_VISIBLE | con.BS_OWNERDRAW,
                                                       0,0,1,1,input_window,settings_button,instance,None)
                 if self.settings is not None and self.on_settings is None:
                     for index,(key,_) in enumerate(self.settings.snapshot()[0].fields):
@@ -596,6 +600,8 @@ class WindowOutputOverlay:
                 self.log_click_through = log_click_through
                 if visible:
                     _, _, width, height = gui.GetClientRect(self.target)
+                    visible = width > 0 and height > 0
+                if visible:
                     left, top = gui.ClientToScreen(self.target, (0, 0))
                     monitor = api.MonitorFromWindow(self.target,con.MONITOR_DEFAULTTONEAREST)
                     work = api.GetMonitorInfo(monitor)['Work']
@@ -634,7 +640,9 @@ class WindowOutputOverlay:
                         # Some games restore their own topmost band as focus or
                         # display modes change, even when their client rect is stable.
                         above = user32.GetWindow(window,con.GW_HWNDPREV)
-                        while above and above not in (self.target,foreground):
+                        visited = set()
+                        while above and above not in (self.target,foreground) and above not in visited:
+                            visited.add(above)
                             above = user32.GetWindow(above,con.GW_HWNDPREV)
                         if above or foreground!=foreground_before:
                             retain_rect = show_topmost|con.SWP_NOMOVE|con.SWP_NOSIZE

@@ -14,6 +14,8 @@ from .model_store import _cache_lock, _cache_root, _check_cancelled, _digest, _f
 
 
 class Wheel:
+    record = 'triton_windows-3.5.1.post22.dist-info/RECORD'
+    record_digest = 'beaba98fec4873b05ada6154bd70c0fda668d53bd1c396488b1a7178782e4f9b'
     filename = 'triton_windows-3.5.1.post22-cp313-cp313-win_amd64.whl'
     url = ('https://files.pythonhosted.org/packages/f4/5c/'
            'd9bfed41ee7f545e1204c6e2c0d8179d1fa206fcfe837ccbee64f8439405/' + filename)
@@ -60,7 +62,7 @@ def _install_gpu_files(root, partial, files, cancelled):
                 staged.unlink(missing_ok=True)
 
 
-def ensure_gpu_runtime(root, status, cancelled):
+def ensure_gpu_runtime(root, status, cancelled, *, verify=False):
     """Install the pinned GPU DLLs bundled in the release's companion archive."""
     from re import fullmatch
     from types import SimpleNamespace
@@ -83,7 +85,7 @@ def ensure_gpu_runtime(root, status, cancelled):
     def have_files():
         return all((root/name).is_file() and (root/name).stat().st_size == item['size'] for name,item in files.items())
 
-    if ready.is_file() and ready.read_text(encoding='ascii') == release.sha256 and have_files():
+    if not verify and ready.is_file() and ready.read_bytes() == release.sha256.encode('ascii') and have_files():
         return
     cache = _cache_root().parent/'Runtime Dependencies'
     cache.mkdir(parents=True, exist_ok=True)
@@ -115,15 +117,38 @@ def find_triton(root):
     return destination
 
 
-def ensure_triton(root, status, cancelled):
+def _verified_install(directory, cancelled):
+    import base64
+    import csv
+    record = directory/Wheel.record
     try:
-        return find_triton(root)
-    except FileNotFoundError:
-        destination = _cache_root().parent/'Runtime Dependencies'/Wheel.sha256[:20]
+        if _digest(record,cancelled)!=Wheel.record_digest:
+            return False
+        with record.open(encoding='utf-8',newline='') as rows:
+            for name,check,size in csv.reader(rows):
+                if name==Wheel.record:
+                    continue
+                file = directory/name
+                if file.is_symlink() or file.stat().st_size != int(size):
+                    return False
+                digest = base64.urlsafe_b64encode(bytes.fromhex(_digest(file,cancelled)))
+                if check != 'sha256='+digest.decode('ascii').rstrip('='):
+                    return False
+        return True
+    except (FileNotFoundError,NotADirectoryError):
+        return False
+
+
+def ensure_triton(root, status, cancelled, *, verify=False):
+    destination = _cache_root().parent/'Runtime Dependencies'/Wheel.sha256[:20]
+    if _installed(root/'Runtime'/'Packages'):
+        return root/'Runtime'/'Packages'
+    if not verify and _installed(destination):
+        return destination
     destination.parent.mkdir(parents=True, exist_ok=True)
     partial = destination.with_suffix('.whl.part')
     with _cache_lock(destination.with_suffix('.lock'), status, cancelled, label='运行组件'):
-        if _installed(destination):
+        if _installed(destination) and (not verify or _verified_install(destination,cancelled)):
             return destination
         _fetch(Wheel, partial, status, cancelled, label='运行组件')
         if _digest(partial, cancelled) != Wheel.sha256:
@@ -142,7 +167,7 @@ def ensure_triton(root, status, cancelled):
                             S_ISLNK(item.external_attr >> 16)):
                         raise ValueError('运行组件包含无效文件路径')
                     archive.extract(item,unpacked)
-            if not _installed(unpacked):
+            if not _installed(unpacked) or (verify and not _verified_install(unpacked,cancelled)):
                 raise RuntimeError('运行组件不完整')
             _check_cancelled(cancelled)
             if destination.exists():

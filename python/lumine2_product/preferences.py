@@ -46,6 +46,7 @@ def validate(record):
     for entry in record['profiles'].values():
         profile_text(entry['system'])
         profile_text(entry['keys'])
+        profile_text(entry.get('mechanics',''))
     return record
 
 
@@ -71,7 +72,9 @@ def instructions(process):
     entry = read()['profiles'].get(Path(process).name.casefold())
     if not entry:
         return ''
-    return '\n'.join(x for x in (entry['system'],'Controls\n'+entry['keys'] if entry['keys'] else '') if x)
+    return '\n'.join(x for x in (entry['system'],
+        'Game mechanics\n'+entry['mechanics'] if entry.get('mechanics') else '',
+        'Controls\n'+entry['keys'] if entry['keys'] else '') if x)
 
 
 def read_txt(path):
@@ -79,6 +82,13 @@ def read_txt(path):
     if path.suffix.lower()!='.txt' or path.stat().st_size>4099:
         raise ValueError('UTF-8 TXT · 4096 bytes')
     return profile_text(path.read_text(encoding='utf-8-sig'))
+
+
+def save_txt(path, text):
+    path = Path(path)
+    if path.suffix.casefold() != '.txt':
+        raise ValueError('UTF-8 TXT')
+    path.write_text(profile_text(text).replace('\r\n','\n'),encoding='utf-8')
 
 
 def probe_details():

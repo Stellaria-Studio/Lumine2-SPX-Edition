@@ -5,7 +5,7 @@ from threading import Thread
 import win32con as con
 import win32gui as gui
 
-from . import preferences
+from . import preferences, maintenance
 
 
 class Panels:
@@ -27,8 +27,11 @@ class Panels:
                 self.report(self.tr('请先选择窗口','Select a window first'))
                 return
             self.profile_key = self.entries[i][3].casefold()
+            if not self.profile_key:
+                self.report(self.tr('无法识别游戏进程','Cannot identify the game process'))
+                return
         self.panel = self.add_window('Lumine2SPX.Panel','Lumine 2  /  SPX Edition',
-            self.panel_event,(620,460),secondary=True,register=not self.panel_registered)
+            self.panel_event,(620,510 if page=='profile' else 460),secondary=True,register=not self.panel_registered)
         self.panel_registered = True
         self.page = page
         self.panel_children = []
@@ -59,6 +62,9 @@ class Panels:
             log=tr('性能与会话日志','Performance and log'),options=tr('显示与快捷键','Display and shortcuts'),
             dev=tr('开发者后端','Developer backend'))
         add('STATIC',titles[p],30,24,540,45,font=self.heading)
+        if p in ('welcome','device','mode'):
+            stage = ('welcome','device','mode').index(p)
+            add('STATIC',f'{stage+1}   /   3',474,27,90,24,style=con.SS_RIGHT,font=self.caption)
         if p=='welcome':
             text('欢迎使用   /   Welcome',100)
             text(tr('选择界面语言，然后检查本机的推理能力。','Choose a language to start your device check.'),143)
@@ -83,12 +89,17 @@ class Panels:
             button(tr('启动预览','Open preview'),426,350,110)
         elif p=='profile':
             saved = self.prefs['profiles'].get(self.profile_key,{})
-            text(self.profile_key+'    /    System prompt',77)
-            self.prompt_field = edit(saved.get('system',''),111,108)
-            text(tr('自定义键位说明   例如 W 前进，E 互动','Key hints   e.g. W to move, E to interact'),231)
-            self.keys_field = edit(saved.get('keys',''),264,64)
-            button(tr('导入 TXT','Import TXT'),30,350,107)
-            button(tr('保存','Save'),426,350,108)
+            text(self.profile_key+'    /    '+tr('系统提示词','System prompt'),68)
+            self.prompt_field = edit(saved.get('system',''),96,86)
+            text(tr('游戏机制与操作规范','Mechanics and rules'),192)
+            self.mechanics_field = edit(saved.get('mechanics',''),219,54)
+            text(tr('按键说明   例如 W 前进，E 互动','Controls   e.g. W to move, E to interact'),281)
+            self.keys_field = edit(saved.get('keys',''),309,53)
+            add('STATIC',tr('留空使用内置提示词。TXT 仅包含自定义系统提示词。',
+                'Empty fields use built-in defaults. TXT contains the custom prompt only.'),30,371,540,25,font=self.caption)
+            for i,(label,cmd) in enumerate(((tr('导入 TXT','Import TXT'),107),(tr('导出 TXT','Export TXT'),113),
+                    (tr('恢复默认','Reset'),114),(tr('保存','Save'),108))):
+                button(label,30+137*i,404,cmd,126)
         elif p=='options':
             self.option_fields = []
             for y,key,label,values in (
@@ -114,7 +125,12 @@ class Panels:
             button(tr('展开 / 折叠','Expand / fold'),361,350,112)
         if p in ('device','log'):
             q = self.panel_queue
-            Thread(target=lambda:q.put(preferences.probe_details()),daemon=True).start()
+            def probe():
+                try:
+                    q.put(preferences.probe_details())
+                except Exception as error:
+                    q.put(str(error))
+            Thread(target=probe,daemon=True).start()
 
     def panel_poll(self):
         if not self.panel:
@@ -154,12 +170,27 @@ class Panels:
                 return
             gui.SetWindowText(self.prompt_field,preferences.read_txt(path))
             return
+        elif ident==113:
+            try:
+                path = gui.GetSaveFileNameW(hwndOwner=self.panel,Filter='TXT\0*.txt\0\0',DefExt='txt',
+                    Flags=con.OFN_OVERWRITEPROMPT|con.OFN_NOCHANGEDIR)[0]
+            except gui.error:
+                return
+            preferences.save_txt(path,gui.GetWindowText(self.prompt_field))
+            return
+        elif ident==114:
+            for field in (self.prompt_field,self.mechanics_field,self.keys_field):
+                gui.SetWindowText(field,'')
+            return
         elif ident==108:
             new = {**self.prefs,'profiles':self.prefs['profiles'].copy()}
             if self.page=='profile':
                 new['profiles'][self.profile_key] = dict(
                     system=preferences.profile_text(gui.GetWindowText(self.prompt_field)),
+                    mechanics=preferences.profile_text(gui.GetWindowText(self.mechanics_field)),
                     keys=preferences.profile_text(gui.GetWindowText(self.keys_field)))
+                if not any(new['profiles'][self.profile_key].values()):
+                    del new['profiles'][self.profile_key]
             else:
                 for key,combo,values in self.option_fields:
                     new[key] = values[gui.SendMessage(combo,con.CB_GETCURSEL,0,0)]
@@ -174,7 +205,7 @@ class Panels:
                     Flags=con.OFN_OVERWRITEPROMPT|con.OFN_NOCHANGEDIR)[0]
             except gui.error:
                 return
-            Path(path).write_text('\n'.join(self.events),encoding='utf-8')
+            Path(path).write_text(maintenance.diagnostics(self.events,self.device_info,self.metrics),encoding='utf-8')
             return
         elif ident==110:
             import shlex
